@@ -321,6 +321,30 @@
       pointer-events: none;
       animation: pulseRingBreathe 3.2s ease-in-out infinite;
     }
+    /* #4 Card Surface Styles (Matte Studio & Neon Wireframe) */
+    html[data-card-surface="matte"] .studio-panel {
+      background: var(--bg-card-solid) !important;
+      backdrop-filter: none !important;
+      -webkit-backdrop-filter: none !important;
+      box-shadow: 0 4px 18px rgba(0, 0, 0, 0.22) !important;
+    }
+    html[data-card-surface="wireframe"] .studio-panel {
+      background: rgba(8, 10, 18, 0.28) !important;
+      border-color: var(--border-strong) !important;
+      box-shadow: 0 0 22px var(--accent-glow), inset 0 0 12px rgba(255,255,255,0.03) !important;
+    }
+    html[data-theme="light"][data-card-surface="wireframe"] .studio-panel {
+      background: rgba(255, 255, 255, 0.35) !important;
+    }
+    .ios-switch {
+      width: 46px; height: 26px; border-radius: 9999px;
+      position: relative; transition: background-color 0.22s ease;
+      display: inline-flex; align-items: center; padding: 3px; cursor: pointer;
+    }
+    .ios-switch-knob {
+      width: 20px; height: 20px; border-radius: 9999px; background: #fff;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.35); transition: transform 0.22s cubic-bezier(0.22,1,0.36,1);
+    }
     .focus-last3-glow {
       filter: drop-shadow(0 0 16px rgba(245, 196, 81, 0.85));
     }
@@ -368,8 +392,8 @@
     .studio-panel {
       background: var(--bg-card);
       border: 1px solid var(--border-subtle);
-      backdrop-filter: blur(18px);
-      -webkit-backdrop-filter: blur(18px);
+      backdrop-filter: blur(var(--glass-blur, 18px));
+      -webkit-backdrop-filter: blur(var(--glass-blur, 18px));
       border-radius: var(--card-radius);
       box-shadow: 0 10px 35px rgba(0, 0, 0, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.10), inset 0 -1px 0 rgba(0, 0, 0, 0.18);
       transition: border-color 0.25s ease, transform 0.25s ease, box-shadow 0.25s ease;
@@ -916,9 +940,11 @@
           <div class="flex flex-wrap items-center gap-2 flex-1 lg:justify-end">
             <input id="ytFocusUrl" type="text" placeholder="رابط YouTube (Lo-Fi / قرآن / موسيقى)..." class="bg-black/55 border border-white/15 rounded-xl px-3 py-1.5 text-xs text-white flex-1 max-w-xs outline-none font-en" />
             <button onclick="loadFocusYouTube()" class="px-3 py-1.5 rounded-xl bg-amber-400/20 hover:bg-amber-400/35 border border-amber-300/40 text-amber-200 font-bold text-xs transition">تشغيل</button>
+            <button onclick="saveFocusYouTubeFav()" class="px-2.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-white/90 text-xs transition" title="حفظ في المفضلة">★ حفظ</button>
             <button onclick="clearFocusYouTube()" id="ytClearBtn" class="hidden px-2.5 py-1.5 rounded-xl bg-rose-500/20 border border-rose-400/40 text-rose-200 text-xs">إغلاق</button>
           </div>
         </div>
+        <div id="ytFavBar" class="flex flex-wrap items-center gap-1.5"></div>
         <div id="ytFocusContainer" class="hidden pt-1"></div>
       </div>
 
@@ -978,6 +1004,10 @@
             <span>اللون الثانوي</span>
             <input type="color" id="pickSecondary" value="#8b5cf6" oninput="setCustomColors()" class="w-7 h-7 rounded cursor-pointer bg-transparent border-0" />
           </label>
+        </div>
+        <div class="flex flex-wrap gap-2 pt-1">
+          <button onclick="shuffleHarmoniousPalette()" class="btn-accent flex-1 py-2 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5"><i data-lucide="sparkles" class="w-3.5 h-3.5"></i><span>فاجئني بألوان متناسقة ✦</span></button>
+          <button onclick="applyAdaptivePhotoTheme()" id="adaptiveThemeBtn" class="hidden btn-ghost px-3 py-2 rounded-xl text-xs font-bold border" style="border-color: var(--accent); color: var(--accent);">ألوان صورتك</button>
         </div>
       </div>
 
@@ -1103,6 +1133,23 @@
             <span id="contrastValLabel" class="font-en font-bold" style="color: var(--accent);">100%</span>
           </div>
           <input type="range" id="contrastSlider" min="88" max="118" step="2" value="100" oninput="setContrastDepth(this.value)" class="w-full accent-amber-400" />
+        </div>
+        <!-- #6 Glass Blur Intensity Slider -->
+        <div>
+          <div class="flex items-center justify-between text-xs mb-1.5">
+            <span style="color: var(--text-secondary);">قوة ضبابية الزجاج (Glass Blur)</span>
+            <span id="blurValLabel" class="font-en font-bold" style="color: var(--accent);">18px</span>
+          </div>
+          <input type="range" id="blurSlider" min="0" max="32" step="2" value="18" oninput="setGlassBlur(this.value)" class="w-full accent-amber-400" />
+        </div>
+        <!-- #4 Card Surface Style -->
+        <div class="space-y-1.5">
+          <div class="text-[11px]" style="color: var(--text-secondary);">خامة الكروت (Card Surface)</div>
+          <div class="grid grid-cols-3 gap-1.5 text-[11px]">
+            <button onclick="setCardSurface('glass')" id="cs-glass" class="py-2 rounded-xl border font-bold transition">زجاجي</button>
+            <button onclick="setCardSurface('matte')" id="cs-matte" class="py-2 rounded-xl border font-bold transition">مات هادي</button>
+            <button onclick="setCardSurface('wireframe')" id="cs-wireframe" class="py-2 rounded-xl border font-bold transition">نيون شفاف</button>
+          </div>
         </div>
       </div>
 
@@ -2147,7 +2194,7 @@
 
           <div class="grid grid-cols-1 xl:grid-cols-12 gap-6">
             <section class="xl:col-span-8 studio-panel p-5 sm:p-6">
-              <div class="flex flex-wrap items-center justify-between gap-2 mb-5 pb-4 border-b" style="border-color: var(--border-subtle);">
+              <div class="flex flex-wrap items-center justify-between gap-3 mb-4 pb-4 border-b" style="border-color: var(--border-subtle);">
                 <div>
                   <h2 class="text-lg sm:text-xl font-extrabold flex items-center gap-2">
                     <i data-lucide="check-circle-2" class="w-5 h-5" style="color: var(--accent);"></i>
@@ -2157,7 +2204,28 @@
                 </div>
                 <span class="text-xs font-bold px-3 py-1 rounded-full border" style="background: var(--accent-soft); border-color: var(--border-strong); color: var(--accent);">${pct}% مكتمل</span>
               </div>
-              ${habitGroupsHtml}
+              <!-- Habit Cards Live Style Customizer Bar (10 Styles + 4 Check Shapes + Filters) -->
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-5 p-2.5 rounded-2xl border text-[11px]" style="background: var(--bg-elev); border-color: var(--border-subtle);">
+                <div class="flex flex-wrap items-center gap-2">
+                  <select onchange="setHabitStyle(this.value)" class="studio-input px-2.5 py-1.5 text-[11px] font-bold" title="شكل كروت العادات (10 أشكال)">
+                    ${[
+                      ['classic', '1. Studio Classic'], ['minimal', '2. Minimal List'], ['bento', '3. Bento Squares'],
+                      ['pills', '4. Pill Chips'], ['neon', '5. Neon Glow'], ['glassgrad', '6. Glass Gradient'],
+                      ['topstripe', '7. Editorial Top-Stripe'], ['compact3', '8. Compact 3-Col'],
+                      ['ticket', '9. Ticket Pass'], ['ultraclean', '10. Ultra-Clean']
+                    ].map(([k, lbl]) => `<option value="${k}" ${(p.habitStyle || 'classic') === k ? 'selected' : ''}>${lbl}</option>`).join('')}
+                  </select>
+                  <select onchange="setCheckShape(this.value)" class="studio-input px-2.5 py-1.5 text-[11px] font-bold" title="شكل زرار الصح">
+                    ${[['rounded','زرار مربع'],['circle','زرار دائري'],['diamond','زرار معيّن'],['switch','سويتش iOS']].map(([k, lbl]) => `<option value="${k}" ${(p.checkShape || 'rounded') === k ? 'selected' : ''}>${lbl}</option>`).join('')}
+                  </select>
+                </div>
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <button onclick="toggleHabitFilter()" class="px-2.5 py-1.5 rounded-xl border font-bold transition" style="background:${state.habitFilter==='remaining'?'var(--accent-soft)':'var(--bg-input)'}; border-color:${state.habitFilter==='remaining'?'var(--accent)':'var(--border-subtle)'}; color:${state.habitFilter==='remaining'?'var(--accent)':'var(--text-secondary)'};">${state.habitFilter==='remaining'?'المتبقي فقط':'الكل'}</button>
+                  <button onclick="toggleWidget('showMini7Days', !(state.prefs.showMini7Days !== false))" class="px-2.5 py-1.5 rounded-xl border font-bold transition" style="background:${p.showMini7Days!==false?'var(--accent-soft)':'var(--bg-input)'}; border-color:${p.showMini7Days!==false?'var(--accent)':'var(--border-subtle)'}; color:${p.showMini7Days!==false?'var(--accent)':'var(--text-secondary)'};">7 أيام</button>
+                  <button onclick="toggleWidget('showHabitDetails', !(state.prefs.showHabitDetails !== false))" class="px-2.5 py-1.5 rounded-xl border font-bold transition" style="background:${p.showHabitDetails!==false?'var(--accent-soft)':'var(--bg-input)'}; border-color:${p.showHabitDetails!==false?'var(--accent)':'var(--border-subtle)'}; color:${p.showHabitDetails!==false?'var(--accent)':'var(--text-secondary)'};">التفاصيل</button>
+                </div>
+              </div>
+              ${renderHabitGroups(tk, day)}
             </section>
 
             <aside class="xl:col-span-4 space-y-6">
@@ -3770,6 +3838,7 @@
         if (typeof lucide !== 'undefined') lucide.createIcons();
       }
       if (status) status.textContent = focusState.running ? 'DEEP FOCUS IN PROGRESS' : 'READY TO FOCUS';
+      document.title = focusState.running ? `${tStr} • ${tName} — The Grind` : 'The Grind — Modern Dark Studio Life OS';
       syncMiniFocusBar();
     }
     function syncMiniFocusBar() {
@@ -4979,6 +5048,19 @@
               ${c.enabled ? '<button onclick="cloudSyncNow()" class="btn-ghost px-3 py-2 rounded-xl text-xs">مزامنة الآن</button><button onclick="saveCloudSettings(false)" class="btn-ghost px-3 py-2 rounded-xl text-xs text-rose-400">إيقاف</button>' : ''}
             </div>
           </div>
+          ${(() => {
+            const stInfo = getStorageUsageInfo();
+            return `
+              <div class="p-3 rounded-xl border space-y-1.5" style="background: var(--bg-elev); border-color: var(--border-subtle);">
+                <div class="flex items-center justify-between text-[11px]">
+                  <span style="color: var(--text-secondary);">مساحة التخزين المستخدمة (الصور بتتضغط تلقائياً)</span>
+                  <span class="font-en font-bold" style="color: ${stInfo.pct > 80 ? '#fb7185' : 'var(--accent)'};">${stInfo.mb} MB / 5.00 MB (${stInfo.pct}%)</span>
+                </div>
+                <div class="w-full h-1.5 rounded-full overflow-hidden" style="background: var(--bg-input);">
+                  <div class="h-full rounded-full" style="width: ${Math.min(100, stInfo.pct)}%; background: ${stInfo.pct > 80 ? '#fb7185' : 'var(--accent)'};"></div>
+                </div>
+              </div>`;
+          })()}
           <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t" style="border-color: var(--border-subtle);">
             <span class="text-[11px]" style="color: var(--text-muted);">نسخة احتياطية JSON</span>
             <div class="flex items-center gap-2">
@@ -5143,6 +5225,334 @@
       ['crystal', 'soft', 'mechanical', 'mute'].forEach(k => {
         const b = document.getElementById('us-' + k); if (!b) return;
         const a = (p.uiSound || 'crystal') === k;
+        b.style.background = a ? 'var(--accent-soft)' : 'var(--bg-elev)';
+        b.style.borderColor = a ? 'var(--accent)' : 'var(--border-subtle)';
+        b.style.color = a ? 'var(--accent)' : 'var(--text-primary)';
+      });
+    };
+
+    // =========================================================================
+    // ROUND 3 ENGINE: 10 HABIT CARD STYLES, 4 CHECK SHAPES, MINI 7-DAY DOTS,
+    // SAVED YT FAVORITES, AUTO IMAGE COMPRESSION, STORAGE METER,
+    // ADAPTIVE PHOTO THEME, CARD SURFACE, GLASS BLUR, SHUFFLE PALETTE
+    // =========================================================================
+    function renderCheckButton(h, done, hc, shape) {
+      if (shape === 'switch') {
+        return `
+          <button onclick="toggleHabit('${h.id}', todayKey(), this)" class="ios-switch shrink-0 border"
+            style="background: ${done ? hc : 'rgba(255,255,255,0.12)'}; border-color: ${done ? hc : 'var(--border-subtle)'};"
+            aria-label="تسجيل ${esc(h.name)}">
+            <span class="ios-switch-knob" style="transform: translateX(${done ? '-20px' : '0px'});"></span>
+          </button>`;
+      }
+      if (shape === 'diamond') {
+        return `
+          <button onclick="toggleHabit('${h.id}', todayKey(), this)" class="w-10 h-10 rounded-lg border flex items-center justify-center shrink-0 transition-all rotate-45 m-1"
+            style="background: ${done ? hc : 'transparent'}; border-color: ${hc}; color: ${done ? '#090b12' : hc};"
+            aria-label="تسجيل ${esc(h.name)}">
+            <span class="-rotate-45 flex"><i data-lucide="${done ? 'check' : 'circle'}" class="w-4 h-4"></i></span>
+          </button>`;
+      }
+      const rad = shape === 'circle' ? 'rounded-full' : 'rounded-xl';
+      return `
+        <button onclick="toggleHabit('${h.id}', todayKey(), this)" class="w-11 h-11 ${rad} border flex items-center justify-center shrink-0 transition-all"
+          style="background: ${done ? hc : 'transparent'}; border-color: ${hc}; color: ${done ? '#090b12' : hc}; box-shadow: ${done ? '0 0 16px ' + hc + '55' : 'none'};"
+          aria-label="تسجيل ${esc(h.name)}">
+          <i data-lucide="${done ? 'check' : 'circle'}" class="w-5 h-5"></i>
+        </button>`;
+    }
+
+    function renderMini7Dots(habitId, hc) {
+      const dots = [];
+      for (let i = 6; i >= 0; i--) {
+        const d = new Date(cairoNow().getTime() - i * 86400000);
+        const dk = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+        const ok = isDone(habitId, dk);
+        dots.push(`<span title="${dk}" class="w-2 h-2 rounded-full inline-block" style="background: ${ok ? hc : 'rgba(255,255,255,0.14)'};"></span>`);
+      }
+      return `<div class="flex items-center gap-1" title="آخر 7 أيام">${dots.join('')}</div>`;
+    }
+
+    function renderHabitGroups(tk, day) {
+      const p = state.prefs || freshState().prefs;
+      const style = p.habitStyle || 'classic';
+      const checkShape = p.checkShape || 'rounded';
+      const showDetails = p.showHabitDetails !== false && style !== 'ultraclean' && style !== 'pills' && style !== 'minimal';
+      const show7 = p.showMini7Days !== false && style !== 'pills';
+      const groups = ['morning', 'afternoon', 'night', 'anytime'];
+
+      const gridClass =
+        style === 'minimal' ? 'flex flex-col gap-2' :
+        style === 'pills' ? 'flex flex-wrap gap-2.5' :
+        style === 'bento' ? 'grid grid-cols-2 sm:grid-cols-3 gap-3' :
+        style === 'compact3' ? 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3' :
+        'grid grid-cols-1 md:grid-cols-2 gap-3';
+
+      return groups.map(gKey => {
+        let list = state.habits.filter(h => h.group === gKey);
+        if (state.habitFilter === 'remaining') list = list.filter(h => !isDone(h.id, tk));
+        if (!list.length) return '';
+        const gm = GROUP_META[gKey];
+        return `
+          <div class="mb-5 last:mb-0">
+            <div class="flex items-center gap-2 text-xs font-bold mb-2.5" style="color: ${gm.color};">
+              <i data-lucide="${gm.icon}" class="w-4 h-4"></i>
+              <span>${gm.title}</span>
+              <span class="font-normal" style="color: var(--text-muted);">• ${gm.sub}</span>
+            </div>
+            <div class="${gridClass}">
+              ${list.map(h => {
+                const done = isDone(h.id, tk), st = streakOf(h.id), cb = comebackStatus(h.id);
+                const hc = h.color || gm.color;
+                const btnHtml = renderCheckButton(h, done, hc, checkShape);
+
+                if (style === 'pills') {
+                  return `
+                    <button onclick="toggleHabit('${h.id}', todayKey(), this)" class="px-4 py-2.5 rounded-full border flex items-center gap-2.5 transition-all relative overflow-hidden"
+                      style="background: ${done ? hc + '28' : 'var(--bg-elev)'}; border-color: ${done ? hc : 'var(--border-subtle)'}; color: ${done ? hc : 'var(--text-primary)'};">
+                      <span class="w-5 h-5 rounded-full flex items-center justify-center border" style="background:${done?hc:'transparent'}; border-color:${hc}; color:#090b12;">${done?'<i data-lucide="check" class="w-3.5 h-3.5"></i>':''}</span>
+                      <span class="font-bold text-xs sm:text-sm ${done ? 'line-through opacity-80' : ''}">${esc(h.name)}</span>
+                      <span class="font-en text-[10px] opacity-75">🔥${st}</span>
+                    </button>`;
+                }
+
+                if (style === 'minimal') {
+                  return `
+                    <div class="px-4 py-2.5 rounded-2xl border flex items-center justify-between gap-3 relative overflow-hidden transition-all"
+                      style="background: ${done ? hc + '14' : 'var(--bg-elev)'}; border-color: ${done ? hc : 'var(--border-subtle)'};">
+                      <div class="flex items-center gap-3 min-w-0">
+                        <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background: ${hc};"></span>
+                        <span class="font-bold text-sm truncate ${done ? 'line-through opacity-75' : ''}">${esc(h.name)}</span>
+                        ${show7 ? `<span class="hidden sm:inline-flex">${renderMini7Dots(h.id, hc)}</span>` : ''}
+                      </div>
+                      <div class="flex items-center gap-3 shrink-0">
+                        <span class="font-en text-xs font-bold" style="color: ${st > 0 ? hc : 'var(--text-muted)'};">${st}d</span>
+                        <button onclick="openFocusMode('${h.id}')" class="text-xs opacity-70 hover:opacity-100" title="تركيز"><i data-lucide="timer" class="w-4 h-4"></i></button>
+                        ${btnHtml}
+                      </div>
+                    </div>`;
+                }
+
+                if (style === 'bento') {
+                  return `
+                    <div class="p-4 rounded-2xl border flex flex-col justify-between gap-3 relative overflow-hidden transition-all min-h-[148px]"
+                      style="background: ${done ? hc + '2a' : 'var(--bg-elev)'}; border-color: ${done ? hc : 'var(--border-subtle)'};">
+                      <div class="flex items-start justify-between gap-2">
+                        <span class="font-bold text-sm leading-snug ${done ? 'line-through opacity-85' : ''}">${esc(h.name)}</span>
+                        ${btnHtml}
+                      </div>
+                      <div class="space-y-2">
+                        ${show7 ? renderMini7Dots(h.id, hc) : ''}
+                        <div class="flex items-center justify-between text-[11px]">
+                          <span class="font-en font-bold" style="color:${hc};">Streak ${st}</span>
+                          <button onclick="openHabit90Modal('${h.id}')" class="opacity-75 hover:underline">90 يوم</button>
+                        </div>
+                      </div>
+                    </div>`;
+                }
+
+                // Style-specific container styling for classic, neon, glassgrad, topstripe, compact3, ticket, ultraclean
+                let boxStyle = `background: ${done ? hc + '1a' : 'var(--bg-elev)'}; border-color: ${done ? hc : 'var(--border-subtle)'}; border-right: 4px solid ${hc};`;
+                if (style === 'neon') boxStyle = `background: rgba(6,8,15,0.86); border-color: ${hc}; box-shadow: 0 0 ${done ? '26px' : '12px'} ${hc}${done ? '44' : '22'};`;
+                else if (style === 'glassgrad') boxStyle = `background: linear-gradient(135deg, ${hc}${done ? '33' : '1a'} 0%, var(--bg-elev) 75%); border-color: ${done ? hc : hc + '44'};`;
+                else if (style === 'topstripe') boxStyle = `background: ${done ? hc + '18' : 'var(--bg-elev)'}; border-color: ${done ? hc : 'var(--border-subtle)'}; border-top: 4px solid ${hc};`;
+                else if (style === 'ticket') boxStyle = `background: ${done ? hc + '1a' : 'var(--bg-elev)'}; border-color: ${done ? hc : 'var(--border-subtle)'}; border-style: dashed;`;
+                else if (style === 'ultraclean') boxStyle = `background: ${done ? hc + '14' : 'var(--bg-elev)'}; border-color: ${done ? hc : 'var(--border-subtle)'};`;
+
+                return `
+                  <div class="p-4 rounded-2xl border transition-all duration-200 flex flex-col justify-between gap-3 relative overflow-hidden" style="${boxStyle}">
+                    <div class="flex items-start justify-between gap-3 ${style === 'ticket' ? 'pb-3 border-b border-dashed' : ''}" style="${style === 'ticket' ? 'border-color: var(--border-strong);' : ''}">
+                      <div class="min-w-0">
+                        <div class="flex items-center gap-2 flex-wrap">
+                          <span class="font-bold text-sm sm:text-base ${done ? 'line-through opacity-80' : ''}">${esc(h.name)}</span>
+                          ${style !== 'ultraclean' ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded-md" style="background: ${hc}22; color: ${hc};">${esc(h.freq)}</span>` : ''}
+                        </div>
+                        ${showDetails ? `<div class="text-xs mt-1" style="color: var(--text-secondary);">المرساة: ${esc(h.anchor)}</div><div class="text-[11px] mt-0.5" style="color: var(--text-muted);">بتستبدل: ${esc(h.replaces)}</div>` : ''}
+                      </div>
+                      ${btnHtml}
+                    </div>
+                    ${cb && style !== 'ultraclean' ? `<div class="px-3 py-2 rounded-xl text-[11px] border border-amber-400/30 bg-amber-500/12 text-amber-200"><div class="font-bold mb-0.5">مهمة العودة (${cb.progress}/${cb.target} أيام خفيفة)</div><div>${h.id === 'clean' ? 'التعثر يوم مش بيمسح اللي بنيته قبل كده — ابدأ من دلوقتي بهدوء.' : '3 أيام مش لازم ورا بعض عشان ترجع لإيقاعك الطبيعي.'}</div></div>` : ''}
+                    ${h.id === 'gym' && style !== 'ultraclean' ? `
+                      <div class="pt-2 border-t flex flex-wrap items-center justify-between gap-2" style="border-color: var(--border-subtle);">
+                        <span class="text-[11px] font-bold text-rose-400">الأسبوع ده: ${gymCountThisWeek()}/5</span>
+                        <div class="flex items-center gap-1 flex-wrap">
+                          ${['Push', 'Pull', 'Legs', 'Upper', 'Cardio'].map(sp => `<button onclick="setWorkoutSplit('${sp}')" class="px-2 py-0.5 rounded-md text-[10px] font-en font-bold border transition" style="background: ${day.workoutSplit === sp ? 'rgba(244,63,94,0.28)' : 'var(--bg-input)'}; border-color: ${day.workoutSplit === sp ? '#f43f5e' : 'var(--border-subtle)'}; color: ${day.workoutSplit === sp ? '#fda4af' : 'var(--text-secondary)'};">${sp}</button>`).join('')}
+                        </div>
+                      </div>` : ''}
+                    <div class="flex items-center justify-between gap-2 text-xs pt-2 border-t flex-wrap" style="border-color: var(--border-subtle);">
+                      <div class="flex items-center gap-2.5">
+                        <span class="${style === 'topstripe' ? 'font-en text-sm font-black' : 'font-bold'}" style="color: ${st > 0 ? hc : 'var(--text-muted)'};">Streak: ${st} يوم</span>
+                        ${show7 ? renderMini7Dots(h.id, hc) : ''}
+                      </div>
+                      <div class="flex items-center gap-3">
+                        <button onclick="openFocusMode('${h.id}')" class="hover:underline flex items-center gap-1" style="color: var(--text-secondary);"><i data-lucide="timer" class="w-3.5 h-3.5"></i> تركيز</button>
+                        <button onclick="openHabit90Modal('${h.id}')" class="hover:underline font-bold" style="color: ${hc};">90 يوم ←</button>
+                      </div>
+                    </div>
+                  </div>`;
+              }).join('')}
+            </div>
+          </div>`;
+      }).join('') || `<div class="text-center py-8 text-sm font-bold text-emerald-400">ممتاز! مفيش عادات متبقية النهاردة ✦</div>`;
+    }
+
+    function setHabitStyle(st) { state.prefs.habitStyle = st; saveState(); renderAll(); }
+    function setCheckShape(sh) { state.prefs.checkShape = sh; saveState(); renderAll(); }
+    function toggleHabitFilter() { state.habitFilter = state.habitFilter === 'remaining' ? 'all' : 'remaining'; saveState(); renderAll(); }
+
+    // #1 Saved Focus YouTube Favorites
+    function renderYtFavs() {
+      const bar = document.getElementById('ytFavBar'); if (!bar) return;
+      const favs = state.savedYtLinks || [];
+      if (!favs.length) { bar.innerHTML = ''; return; }
+      bar.innerHTML = favs.map((f, i) => `
+        <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white/10 border border-white/15 text-[11px] text-white/90">
+          <button onclick="playYtFav('${esc(f.id)}')" class="hover:text-amber-300 font-bold">▶ ${esc(f.name)}</button>
+          <button onclick="removeYtFav(${i})" class="text-white/50 hover:text-rose-400 mr-0.5">×</button>
+        </span>`).join('');
+    }
+    function saveFocusYouTubeFav() {
+      const raw = (document.getElementById('ytFocusUrl')?.value || '').trim();
+      const vid = extractYouTubeId(raw);
+      if (!vid) { toast('الصق رابط يوتيوب الأول عشان تحفظه في المفضلة.', 'warn'); return; }
+      const name = prompt('سمّي الرابط ده إيه؟ (مثلاً: قرآن / Lo-Fi / موسيقى):', 'مذاكرة ' + ((state.savedYtLinks || []).length + 1));
+      if (!name) return;
+      if (!Array.isArray(state.savedYtLinks)) state.savedYtLinks = [];
+      state.savedYtLinks.unshift({ id: vid, name: name.trim().slice(0, 24) });
+      state.savedYtLinks = state.savedYtLinks.slice(0, 6);
+      saveState(); renderYtFavs(); toast('تم حفظ الرابط في مفضلة التركيز ★', 'ok');
+    }
+    function playYtFav(vid) {
+      const inp = document.getElementById('ytFocusUrl');
+      if (inp) inp.value = 'https://www.youtube.com/watch?v=' + vid;
+      loadFocusYouTube();
+    }
+    function removeYtFav(idx) {
+      if (!Array.isArray(state.savedYtLinks)) return;
+      state.savedYtLinks.splice(idx, 1); saveState(); renderYtFavs();
+    }
+
+    // #3 Auto Image Compression + Storage Usage Meter + #5 Adaptive Photo Theme Extractor
+    function compressImageDataUrl(file, maxW, quality, cb) {
+      const reader = new FileReader();
+      reader.onload = e => {
+        const img = new Image();
+        img.onload = () => {
+          const scale = Math.min(1, maxW / Math.max(img.width, img.height));
+          const cw = Math.max(1, Math.round(img.width * scale)), ch = Math.max(1, Math.round(img.height * scale));
+          const canvas = document.createElement('canvas'); canvas.width = cw; canvas.height = ch;
+          const ctx = canvas.getContext('2d'); ctx.drawImage(img, 0, 0, cw, ch);
+          const outUrl = canvas.toDataURL('image/jpeg', quality);
+          // Extract adaptive colors on tiny 24x24 sample
+          const sc = document.createElement('canvas'); sc.width = 24; sc.height = 24;
+          const sctx = sc.getContext('2d'); sctx.drawImage(img, 0, 0, 24, 24);
+          const data = sctx.getImageData(0, 0, 24, 24).data;
+          let best1 = { sat: -1, hex: '#f5c451' }, best2 = { sat: -1, hex: '#8b5cf6' };
+          for (let i = 0; i < data.length; i += 4) {
+            const r = data[i], g = data[i+1], b = data[i+2];
+            const mx = Math.max(r, g, b), mn = Math.min(r, g, b), l = (mx + mn) / 510;
+            if (l < 0.22 || l > 0.85) continue;
+            const sat = mx === 0 ? 0 : (mx - mn) / mx;
+            const hex = '#' + [r, g, b].map(v => v.toString(16).padStart(2, '0')).join('');
+            if (sat > best1.sat) { best2 = best1; best1 = { sat, hex }; }
+            else if (sat > best2.sat && hex !== best1.hex) { best2 = { sat, hex }; }
+          }
+          window._lastPhotoColors = { c1: best1.hex, c2: best2.hex };
+          const ab = document.getElementById('adaptiveThemeBtn');
+          if (ab) ab.classList.remove('hidden');
+          cb(outUrl);
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function applyAdaptivePhotoTheme() {
+      if (!window._lastPhotoColors) return;
+      state.prefs.colorPreset = 'custom';
+      state.prefs.primaryColor = window._lastPhotoColors.c1;
+      state.prefs.secondaryColor = window._lastPhotoColors.c2;
+      saveState(); applyCustomPrefs(); playSoftChime(528, 704);
+      toast('تم سحب ألوان صورتك وتطبيقها على الموقع ✦', 'ok');
+    }
+
+    function getStorageUsageInfo() {
+      let totalChars = 0;
+      try {
+        for (let i = 0; i < localStorage.length; i++) {
+          const k = localStorage.key(i);
+          totalChars += (k.length + (localStorage.getItem(k) || '').length);
+        }
+      } catch (e) {}
+      const mb = (totalChars * 2) / (1024 * 1024);
+      return { mb: mb.toFixed(2), pct: Math.min(100, Math.round((mb / 5) * 100)) };
+    }
+
+    // Override upload handlers to use auto-compression + adaptive color extraction!
+    uploadHeroCover = function(input) {
+      const file = input.files && input.files[0]; if (!file) return;
+      compressImageDataUrl(file, 1280, 0.76, url => {
+        state.prefs.heroCover = 'custom'; state.prefs.heroCoverCustom = url;
+        saveState(); applyCustomPrefs(); renderAll();
+        toast('تم ضغط ورفع غلاف الهيرو — تقدر تضغط "ألوان صورتك" في التخصيص ✦', 'ok');
+      });
+    };
+    uploadFocusBg = function(input) {
+      const file = input.files && input.files[0]; if (!file) return;
+      compressImageDataUrl(file, 1280, 0.76, url => {
+        state.prefs.focusCustomBg = url; saveState(); setFocusTheme('custom');
+        toast('تم ضغط وتطبيق خلفية التركيز ✓', 'ok');
+      });
+    };
+    uploadVisionImg = function(vId, input) {
+      const file = input.files && input.files[0]; if (!file) return;
+      compressImageDataUrl(file, 1000, 0.78, url => {
+        if (!state.customVisionImgs) state.customVisionImgs = {};
+        state.customVisionImgs[vId] = url; saveState(); renderAll();
+        toast('تم ضغط وحفظ صورة لوحة الرؤية ✓', 'ok');
+      });
+    };
+
+    // #4 Card Surface, #6 Glass Blur, #8 Shuffle Harmonious Palette
+    function setCardSurface(s) { state.prefs.cardSurface = s; saveState(); applyCustomPrefs(); }
+    function setGlassBlur(v) { state.prefs.glassBlur = Number(v); saveState(); applyCustomPrefs(); }
+    function hslToHex(h, s, l) {
+      s /= 100; l /= 100;
+      const k = n => (n + h / 30) % 12, a = s * Math.min(l, 1 - l);
+      const f = n => l - a * Math.max(-1, Math.min(k(n) - 3, Math.min(9 - k(n), 1)));
+      return '#' + [0, 8, 4].map(n => Math.round(255 * f(n)).toString(16).padStart(2, '0')).join('');
+    }
+    function shuffleHarmoniousPalette() {
+      const h1 = Math.floor(Math.random() * 360);
+      const offset = [35, 145, 180, 215][Math.floor(Math.random() * 4)];
+      const h2 = (h1 + offset) % 360;
+      state.prefs.colorPreset = 'custom';
+      state.prefs.primaryColor = hslToHex(h1, 78, 62);
+      state.prefs.secondaryColor = hslToHex(h2, 74, 58);
+      saveState(); applyCustomPrefs(); playSoftChime(528, 704);
+      toast('توليفة ألوان متناسقة جديدة ✦', 'ok');
+    }
+
+    const _origOpenFocusR3 = openFocusMode;
+    openFocusMode = function(habitId, mins) {
+      _origOpenFocusR3(habitId, mins);
+      renderYtFavs();
+    };
+
+    const _origApplyR3 = applyCustomPrefs;
+    applyCustomPrefs = function() {
+      _origApplyR3();
+      const p = state.prefs || freshState().prefs;
+      const blur = p.glassBlur != null ? p.glassBlur : 18;
+      document.documentElement.style.setProperty('--glass-blur', blur + 'px');
+      const bs = document.getElementById('blurSlider'), bl = document.getElementById('blurValLabel');
+      if (bs) bs.value = blur; if (bl) bl.textContent = blur + 'px';
+      const cs = p.cardSurface || 'glass';
+      if (cs === 'glass') document.documentElement.removeAttribute('data-card-surface');
+      else document.documentElement.setAttribute('data-card-surface', cs);
+      ['glass', 'matte', 'wireframe'].forEach(k => {
+        const b = document.getElementById('cs-' + k); if (!b) return;
+        const a = cs === k;
         b.style.background = a ? 'var(--accent-soft)' : 'var(--bg-elev)';
         b.style.borderColor = a ? 'var(--accent)' : 'var(--border-subtle)';
         b.style.color = a ? 'var(--accent)' : 'var(--text-primary)';
