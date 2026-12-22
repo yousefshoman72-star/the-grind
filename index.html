@@ -13,7 +13,7 @@
   <title>The Grind — Modern Dark Studio Life OS</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&family=Tajawal:wght@400;500;700;800;900&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700;800&family=Outfit:wght@500;600;700;800;900&family=Space+Grotesk:wght@500;600;700&family=Tajawal:wght@400;500;700;800;900&display=swap" rel="stylesheet" />
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
@@ -155,7 +155,7 @@
       bottom: 0;
       z-index: 60;
       display: grid;
-      grid-template-columns: repeat(6, minmax(0, 1fr));
+      grid-template-columns: repeat(5, minmax(0, 1fr));
       gap: 4px;
       padding: 6px 6px max(8px, env(safe-area-inset-bottom, 8px));
       background: rgba(11, 13, 24, 0.90);
@@ -195,7 +195,135 @@
       #iosBottomBar { display: none !important; }
     }
 
-    .font-en { font-family: 'Space Grotesk', 'Cairo', sans-serif; }
+    .font-en { font-family: var(--font-en, 'Space Grotesk'), 'Cairo', sans-serif; font-variant-numeric: tabular-nums; }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+
+    /* #1 OLED Pure Black & Paper Ink Surface Overrides */
+    html[data-surface="oled"] {
+      --bg-base: #000000;
+      --bg-elev: rgba(8, 8, 12, 0.94);
+      --bg-card: rgba(12, 12, 16, 0.92);
+      --bg-card-solid: #0a0a0e;
+      --bg-input: rgba(18, 18, 24, 0.95);
+      --border-subtle: rgba(255, 255, 255, 0.08);
+    }
+    html[data-surface="paper"] {
+      --bg-base: #f6f1e7;
+      --bg-elev: rgba(250, 246, 238, 0.92);
+      --bg-card: rgba(255, 252, 245, 0.94);
+      --bg-card-solid: #fffcf5;
+      --bg-input: rgba(244, 238, 225, 0.95);
+      --text-primary: #1f1a14;
+      --text-secondary: #574c3f;
+      --text-muted: #847563;
+      --border-subtle: rgba(68, 52, 34, 0.14);
+    }
+
+    /* #20 Top 2px Day Progress Hairline */
+    #topProgressHairline {
+      position: fixed;
+      top: 0;
+      right: 0;
+      left: 0;
+      height: 2.5px;
+      z-index: 80;
+      pointer-events: none;
+      background: rgba(255, 255, 255, 0.05);
+    }
+    #topProgressFill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--accent), var(--accent-2));
+      box-shadow: 0 0 12px var(--accent-glow);
+      transition: width 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* #3 Breathing Luminous Border on Spotlight Card */
+    @keyframes borderBreathe {
+      0%, 100% { box-shadow: 0 0 0 1px var(--border-strong), 0 0 18px var(--accent-glow); }
+      50% { box-shadow: 0 0 0 1.5px var(--accent), 0 0 32px var(--accent-glow); }
+    }
+    .spotlight-breathe {
+      animation: borderBreathe 3.6s ease-in-out infinite;
+    }
+
+    /* #9 Habit Completion Color Ripple */
+    @keyframes habitRippleOut {
+      0% { transform: scale(0.2); opacity: 0.75; }
+      100% { transform: scale(3.4); opacity: 0; }
+    }
+    .habit-ripple-fx {
+      position: absolute;
+      inset: 0;
+      margin: auto;
+      width: 90px;
+      height: 90px;
+      border-radius: 9999px;
+      pointer-events: none;
+      animation: habitRippleOut 0.65s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    /* #3 Rolling Number Pop */
+    @keyframes rollPop {
+      0% { transform: translateY(6px); opacity: 0.4; }
+      100% { transform: translateY(0); opacity: 1; }
+    }
+    .roll-num { display: inline-block; animation: rollPop 0.32s cubic-bezier(0.22, 1, 0.36, 1); }
+
+    /* #4 Hero Cover Banner */
+    .hero-cover-bg {
+      position: absolute;
+      inset: 0;
+      background-size: cover;
+      background-position: center;
+      opacity: 0.22;
+      pointer-events: none;
+      filter: saturate(1.1);
+    }
+    html[data-theme="light"] .hero-cover-bg { opacity: 0.14; }
+    #focusCustomBg {
+      position: absolute;
+      inset: 0;
+      background-size: cover;
+      background-position: center;
+      filter: blur(4px) brightness(0.45);
+      transform: scale(1.04);
+      pointer-events: none;
+      z-index: 1;
+      display: none;
+    }
+    .flip-digit-card {
+      position: relative;
+      background: linear-gradient(180deg, rgba(22, 26, 44, 0.88) 0%, rgba(12, 15, 28, 0.94) 100%);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 22px;
+      padding: 18px 26px;
+      min-width: 118px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+      backdrop-filter: blur(16px);
+    }
+    .flip-digit-card::after {
+      content: "";
+      position: absolute;
+      left: 0; right: 0; top: 50%;
+      height: 1.5px;
+      background: rgba(0, 0, 0, 0.55);
+      box-shadow: 0 1px 0 rgba(255, 255, 255, 0.08);
+    }
+    @keyframes pulseRingBreathe {
+      0%, 100% { transform: scale(0.92); opacity: 0.35; }
+      50% { transform: scale(1.08); opacity: 0.8; }
+    }
+    .focus-pulse-ring {
+      position: absolute;
+      border-radius: 9999px;
+      border: 2px solid rgba(245, 196, 81, 0.45);
+      pointer-events: none;
+      animation: pulseRingBreathe 3.2s ease-in-out infinite;
+    }
+    .focus-last3-glow {
+      filter: drop-shadow(0 0 16px rgba(245, 196, 81, 0.85));
+    }
 
     #ambientCanvas {
       position: fixed;
@@ -546,6 +674,7 @@
 </head>
 <body class="antialiased">
   <!-- Vivid Dynamic Motion Graphics Background -->
+  <div id="topProgressHairline" aria-hidden="true"><div id="topProgressFill"></div></div>
   <canvas id="ambientCanvas"></canvas>
   <div id="filmGrain" aria-hidden="true"></div>
 
@@ -560,7 +689,7 @@
           </div>
           <div class="leading-tight">
             <div class="font-en font-bold tracking-wider text-sm sm:text-base" style="color: var(--accent);">THE GRIND</div>
-            <div id="cairoDateLabel" class="text-[11px]" style="color: var(--text-muted);">القاهرة</div>
+            <div class="flex items-center gap-2"><span id="cairoDateLabel" class="text-[11px]" style="color: var(--text-muted);">بلقاس • المنصورة</span><span id="weatherPill" class="hidden sm:inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold border" style="background: var(--bg-card); border-color: var(--border-subtle); color: var(--text-secondary);"></span></div>
           </div>
         </div>
 
@@ -581,14 +710,11 @@
           <button onclick="switchView('analytics')" id="nav-analytics" class="nav-btn px-3 py-2 rounded-xl text-xs xl:text-sm whitespace-nowrap flex items-center gap-1.5">
             <i data-lucide="activity" class="w-4 h-4 shrink-0"></i><span>التحليل</span>
           </button>
-          <button onclick="switchView('archive')" id="nav-archive" class="nav-btn px-3 py-2 rounded-xl text-xs xl:text-sm whitespace-nowrap flex items-center gap-1.5">
-            <i data-lucide="archive" class="w-4 h-4 shrink-0"></i><span>الأرشيف</span>
-          </button>
         </nav>
 
         <!-- Live Studio Metrics + Focus Launcher + Theme Toggle -->
         <div class="flex items-center gap-2 shrink-0">
-          <div class="hidden xl:flex items-center gap-1.5 text-[11px] font-bold">
+          <div class="hidden 2xl:flex items-center gap-1.5 text-[11px] font-bold">
             <span id="hudHabits" class="px-2.5 py-1 rounded-full border whitespace-nowrap" style="background: var(--bg-card); border-color: var(--border-subtle);">اليوم 0/7</span>
             <span id="hudStreak" class="px-2.5 py-1 rounded-full border whitespace-nowrap" style="background: var(--bg-card); border-color: var(--border-subtle); color: var(--ok);">Streak 0 يوم</span>
             <span id="hudFocus" class="px-2.5 py-1 rounded-full border whitespace-nowrap" style="background: var(--bg-card); border-color: var(--border-subtle); color: var(--accent);">تركيز 0 د</span>
@@ -622,7 +748,6 @@
           <button onclick="switchView('languages')" id="mnav-languages" class="nav-btn px-3 py-1.5 rounded-lg text-xs flex items-center gap-1.5"><i data-lucide="languages" class="w-3.5 h-3.5"></i>اللغات</button>
           <button onclick="switchView('vision')" id="mnav-vision" class="nav-btn px-3 py-1.5 rounded-lg text-xs flex items-center gap-1.5"><i data-lucide="sparkles" class="w-3.5 h-3.5"></i>الرؤية</button>
           <button onclick="switchView('analytics')" id="mnav-analytics" class="nav-btn px-3 py-1.5 rounded-lg text-xs flex items-center gap-1.5"><i data-lucide="activity" class="w-3.5 h-3.5"></i>التحليل</button>
-          <button onclick="switchView('archive')" id="mnav-archive" class="nav-btn px-3 py-1.5 rounded-lg text-xs flex items-center gap-1.5"><i data-lucide="archive" class="w-3.5 h-3.5"></i>الأرشيف</button>
         </div>
       </div>
     </header>
@@ -634,32 +759,51 @@
   <!-- FULL-SCREEN IMMERSIVE FOCUS SANCTUARY -->
   <div id="focusOverlay" aria-modal="true" role="dialog">
     <canvas id="focusCanvas"></canvas>
+    <div id="focusCustomBg"></div>
 
-    <div class="relative z-10 w-full h-full flex flex-col justify-between p-5 sm:p-8 lg:p-10 text-white">
-      <div class="flex flex-wrap items-center justify-between gap-4">
-        <div class="flex items-center gap-3">
+    <div class="relative z-10 w-full h-full flex flex-col justify-between p-4 sm:p-7 lg:p-9 text-white overflow-y-auto">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-2 flex-wrap">
           <span class="px-3 py-1 rounded-full text-xs font-bold tracking-wide border border-white/15 bg-black/35 backdrop-blur-md">DEEP FOCUS SANCTUARY</span>
-          <span id="focusLinkedBadge" class="text-xs sm:text-sm text-white/85 bg-black/30 px-3 py-1 rounded-full border border-white/10">مرتبط بـ: Python / Data</span>
+          <span id="focusLinkedBadge" class="text-xs text-white/85 bg-black/30 px-3 py-1 rounded-full border border-white/10">مرتبط بـ: Python / Data</span>
         </div>
 
-        <div class="flex items-center gap-2">
-          <div class="flex items-center bg-black/40 border border-white/15 rounded-xl p-1 backdrop-blur-md text-xs">
-            <button onclick="setFocusTheme('aurora')" id="ft-aurora" class="px-3 py-1.5 rounded-lg transition font-bold">شفق قطبي</button>
-            <button onclick="setFocusTheme('orbital')" id="ft-orbital" class="px-3 py-1.5 rounded-lg transition font-bold">حلقات مدارية</button>
-            <button onclick="setFocusTheme('ember')" id="ft-ember" class="px-3 py-1.5 rounded-lg transition font-bold">جمر هادي</button>
+        <div class="flex flex-wrap items-center gap-2">
+          <!-- 6 Live Focus Backgrounds + Custom Photo -->
+          <div class="flex flex-wrap items-center bg-black/40 border border-white/15 rounded-xl p-1 backdrop-blur-md text-[11px]">
+            <button onclick="setFocusTheme('aurora')" id="ft-aurora" class="px-2.5 py-1 rounded-lg transition font-bold">شفق</button>
+            <button onclick="setFocusTheme('orbital')" id="ft-orbital" class="px-2.5 py-1 rounded-lg transition font-bold">مدار</button>
+            <button onclick="setFocusTheme('ember')" id="ft-ember" class="px-2.5 py-1 rounded-lg transition font-bold">جمر</button>
+            <button onclick="setFocusTheme('rain')" id="ft-rain" class="px-2.5 py-1 rounded-lg transition font-bold">مطر نيون</button>
+            <button onclick="setFocusTheme('cosmos')" id="ft-cosmos" class="px-2.5 py-1 rounded-lg transition font-bold">فضاء</button>
+            <button onclick="setFocusTheme('waves')" id="ft-waves" class="px-2.5 py-1 rounded-lg transition font-bold">موجات</button>
+            <label id="ft-custom" class="px-2.5 py-1 rounded-lg transition font-bold cursor-pointer hover:bg-white/10">صورة+<input type="file" accept="image/*" class="hidden" onchange="uploadFocusBg(this)" /></label>
           </div>
-          <button onclick="closeFocusMode()" class="px-3.5 py-2 rounded-xl bg-black/45 hover:bg-black/65 border border-white/15 text-xs sm:text-sm flex items-center gap-1.5 backdrop-blur-md transition">
-            <i data-lucide="minimize-2" class="w-4 h-4"></i><span>خروج (Esc)</span>
+          <!-- #2 True Browser Fullscreen -->
+          <button onclick="toggleTrueFullscreen()" id="trueFsBtn" class="px-3 py-1.5 rounded-xl bg-black/45 hover:bg-black/65 border border-white/15 text-xs flex items-center gap-1.5 backdrop-blur-md transition" title="ملء الشاشة الكامل">
+            <i data-lucide="fullscreen" class="w-4 h-4"></i><span class="hidden sm:inline">ملء الشاشة</span>
+          </button>
+          <button onclick="closeFocusMode()" class="px-3 py-1.5 rounded-xl bg-black/45 hover:bg-black/65 border border-white/15 text-xs flex items-center gap-1.5 backdrop-blur-md transition">
+            <i data-lucide="minimize-2" class="w-4 h-4"></i><span>خروج</span>
           </button>
         </div>
       </div>
 
-      <div class="flex-1 flex flex-col items-center justify-center my-4">
-        <div class="relative flex items-center justify-center w-72 h-72 sm:w-96 sm:h-96">
+      <div class="flex-1 flex flex-col items-center justify-center my-3">
+        <!-- 4 Selectable Focus Clock Shapes -->
+        <div class="flex flex-wrap items-center justify-center gap-1.5 mb-4 bg-black/35 border border-white/10 rounded-xl p-1 backdrop-blur-md text-[11px]">
+          <button onclick="setFocusClockStyle('ring')" id="fcs-ring" class="px-2.5 py-1 rounded-lg font-bold transition">حلقة مدارية</button>
+          <button onclick="setFocusClockStyle('flip')" id="fcs-flip" class="px-2.5 py-1 rounded-lg font-bold transition">ساعة فليب</button>
+          <button onclick="setFocusClockStyle('minimal')" id="fcs-minimal" class="px-2.5 py-1 rounded-lg font-bold transition">مينيمال عملاق</button>
+          <button onclick="setFocusClockStyle('pulse')" id="fcs-pulse" class="px-2.5 py-1 rounded-lg font-bold transition">نبض دائري</button>
+        </div>
+
+        <!-- Style 1: Orbital Ring -->
+        <div id="focusStyleRing" class="relative flex items-center justify-center w-64 h-64 sm:w-80 sm:h-80">
           <svg class="absolute inset-0 w-full h-full -rotate-90" viewBox="0 0 320 320">
             <circle cx="160" cy="160" r="144" fill="none" stroke="rgba(255,255,255,0.1)" stroke-width="7" />
             <circle id="focusRingArc" cx="160" cy="160" r="144" fill="none" stroke="#34d399" stroke-width="7" stroke-linecap="round"
-              stroke-dasharray="904.78" stroke-dashoffset="0" style="transition: stroke-dashoffset 0.6s linear, stroke 0.4s ease;" />
+              stroke-dasharray="904.78" stroke-dashoffset="0" style="transition: stroke-dashoffset 0.6s linear, stroke 0.5s ease;" />
           </svg>
           <div class="text-center z-10 px-6">
             <div id="focusStatusLabel" class="text-xs uppercase tracking-[0.22em] text-white/65 mb-2 font-en">READY TO FOCUS</div>
@@ -668,9 +812,48 @@
           </div>
         </div>
 
-        <div class="flex items-center gap-3 mt-6">
+        <!-- Style 2: Flip Clock -->
+        <div id="focusStyleFlip" class="hidden flex-col items-center gap-3 my-4">
+          <div class="text-xs uppercase tracking-[0.22em] text-white/65 font-en" id="focusFlipStatus">READY TO FOCUS</div>
+          <div class="flex items-center gap-3 sm:gap-4" dir="ltr">
+            <div class="flip-digit-card text-center"><span id="flipMin" class="font-en text-6xl sm:text-8xl font-black text-white">25</span></div>
+            <span class="font-en text-5xl sm:text-7xl font-black text-amber-300/80">:</span>
+            <div class="flip-digit-card text-center"><span id="flipSec" class="font-en text-6xl sm:text-8xl font-black text-white">00</span></div>
+          </div>
+          <div id="focusFlipTask" class="text-xs sm:text-sm text-white/80">Python / Data</div>
+        </div>
+
+        <!-- Style 3: Minimal Giant -->
+        <div id="focusStyleMinimal" class="hidden flex-col items-center gap-4 my-4 w-full max-w-md px-4">
+          <div id="focusMinClock" class="font-en text-7xl sm:text-9xl font-black tracking-tight text-white drop-shadow-[0_8px_32px_rgba(0,0,0,0.5)]">25:00</div>
+          <div class="w-full h-1.5 rounded-full bg-white/15 overflow-hidden">
+            <div id="focusMinBar" class="h-full rounded-full transition-all duration-500" style="width: 100%; background: linear-gradient(90deg, #34d399, #f5c451);"></div>
+          </div>
+          <div id="focusMinTask" class="text-xs sm:text-sm text-white/75">Python / Data</div>
+        </div>
+
+        <!-- Style 4: Breathing Pulse -->
+        <div id="focusStylePulse" class="hidden relative items-center justify-center w-64 h-64 sm:w-80 sm:h-80 my-2">
+          <div class="focus-pulse-ring w-full h-full" style="animation-delay: 0s;"></div>
+          <div class="focus-pulse-ring w-[82%] h-[82%]" style="animation-delay: 0.8s; border-color: rgba(56,189,248,0.45);"></div>
+          <div class="focus-pulse-ring w-[64%] h-[64%]" style="animation-delay: 1.6s; border-color: rgba(168,85,247,0.45);"></div>
+          <div class="text-center z-10">
+            <div id="focusPulseClock" class="font-en text-6xl sm:text-7xl font-black text-white">25:00</div>
+            <div id="focusPulseTask" class="text-xs text-white/80 mt-2">Python / Data</div>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-center gap-2.5 mt-5">
+          <button onclick="setFocusMode('countdown')" id="fm-countdown" class="px-3 py-1.5 rounded-xl text-xs font-bold border border-amber-300/60 bg-amber-400/20 text-amber-200 transition">مؤقّت تنازلي</button>
+          <button onclick="setFocusMode('flowtime')" id="fm-flowtime" class="px-3 py-1.5 rounded-xl text-xs font-bold border border-white/15 bg-black/40 text-white/75 transition">Flowtime (تصاعدي مرن)</button>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-center gap-3 mt-4">
           <button onclick="toggleFocusTimer()" id="focusPlayBtn" class="btn-gold px-8 py-3.5 rounded-2xl text-base flex items-center gap-2 shadow-2xl">
             <i data-lucide="play" class="w-5 h-5"></i><span>ابدأ الجلسة</span>
+          </button>
+          <button onclick="finishFlowtimeSession()" id="flowFinishBtn" class="hidden px-5 py-3.5 rounded-2xl bg-emerald-500/25 hover:bg-emerald-500/40 border border-emerald-400/50 text-emerald-200 text-sm font-bold flex items-center gap-2 backdrop-blur-md transition">
+            <i data-lucide="check-circle-2" class="w-4 h-4"></i><span>إنهاء وحساب الراحة</span>
           </button>
           <button onclick="resetFocusTimer()" class="px-5 py-3.5 rounded-2xl bg-black/45 hover:bg-black/65 border border-white/15 text-sm flex items-center gap-2 backdrop-blur-md transition">
             <i data-lucide="rotate-ccw" class="w-4 h-4"></i><span>إعادة</span>
@@ -678,17 +861,20 @@
         </div>
       </div>
 
-      <div class="max-w-5xl w-full mx-auto bg-black/45 border border-white/15 backdrop-blur-xl rounded-2xl p-4 flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-4">
-        <div class="flex flex-wrap items-center gap-3">
-          <div class="flex items-center gap-2">
-            <label for="focusTargetSelect" class="text-xs text-white/75">الهدف:</label>
-            <select id="focusTargetSelect" onchange="updateFocusTarget(this.value)" class="bg-black/60 border border-white/15 rounded-xl px-3 py-1.5 text-xs sm:text-sm text-white outline-none"></select>
-          </div>
-          <div class="flex items-center gap-1.5">
-            <button onclick="setFocusMinutes(25)" class="px-2.5 py-1.5 rounded-lg text-xs border border-white/15 hover:border-amber-300/60 transition">25 د</button>
-            <button onclick="setFocusMinutes(45)" class="px-2.5 py-1.5 rounded-lg text-xs border border-white/15 hover:border-amber-300/60 transition">45 د</button>
-            <button onclick="setFocusMinutes(60)" class="px-2.5 py-1.5 rounded-lg text-xs border border-white/15 hover:border-amber-300/60 transition">60 د</button>
-            <button onclick="setFocusMinutes(90)" class="px-2.5 py-1.5 rounded-lg text-xs border border-white/15 hover:border-amber-300/60 transition">90 د</button>
+      <div class="max-w-5xl w-full mx-auto bg-black/45 border border-white/15 backdrop-blur-xl rounded-2xl p-4 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div class="flex flex-wrap items-center gap-3">
+            <div class="flex items-center gap-2">
+              <label for="focusTargetSelect" class="text-xs text-white/75">الهدف:</label>
+              <select id="focusTargetSelect" onchange="updateFocusTarget(this.value)" class="bg-black/60 border border-white/15 rounded-xl px-3 py-1.5 text-xs sm:text-sm text-white outline-none"></select>
+            </div>
+            <div id="focusPresetMins" class="flex items-center gap-1.5">
+              <button onclick="setFocusMinutes(15)" class="px-2.5 py-1.5 rounded-lg text-xs border border-white/15 hover:border-amber-300/60 transition">15 د</button>
+              <button onclick="setFocusMinutes(25)" class="px-2.5 py-1.5 rounded-lg text-xs border border-white/15 hover:border-amber-300/60 transition">25 د</button>
+              <button onclick="setFocusMinutes(45)" class="px-2.5 py-1.5 rounded-lg text-xs border border-white/15 hover:border-amber-300/60 transition">45 د</button>
+              <button onclick="setFocusMinutes(60)" class="px-2.5 py-1.5 rounded-lg text-xs border border-white/15 hover:border-amber-300/60 transition">60 د</button>
+              <button onclick="setFocusMinutes(90)" class="px-2.5 py-1.5 rounded-lg text-xs border border-white/15 hover:border-amber-300/60 transition">90 د</button>
+            </div>
           </div>
           <label class="flex items-center gap-1.5 text-xs text-white/80 cursor-pointer select-none">
             <input type="checkbox" id="focusAutoCheck" checked class="accent-amber-400 rounded" />
@@ -696,14 +882,44 @@
           </label>
         </div>
 
-        <div class="flex flex-wrap items-center gap-2 border-t lg:border-t-0 pt-3 lg:pt-0 border-white/10">
-          <span class="text-xs text-white/75 flex items-center gap-1"><i data-lucide="volume-2" class="w-3.5 h-3.5"></i> الصوت:</span>
-          <button onclick="setAmbientSound('off')" id="snd-off" class="px-2.5 py-1.5 rounded-lg text-xs border border-white/15 transition">صامت</button>
-          <button onclick="setAmbientSound('rain')" id="snd-rain" class="px-2.5 py-1.5 rounded-lg text-xs border border-white/15 transition">مطر ليلي</button>
-          <button onclick="setAmbientSound('brown')" id="snd-brown" class="px-2.5 py-1.5 rounded-lg text-xs border border-white/15 transition">ضوضاء عميقة</button>
-          <button onclick="setAmbientSound('drone')" id="snd-drone" class="px-2.5 py-1.5 rounded-lg text-xs border border-white/15 transition">نبض هادي</button>
-          <input type="range" id="ambientVol" min="0" max="1" step="0.05" value="0.35" oninput="setAmbientVolume(this.value)" class="w-20 accent-amber-400" title="مستوى الصوت" />
+        <!-- #11 Multi-Track Ambient Sound Mixer -->
+        <div class="border-t border-white/10 pt-3 grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
+          <label class="flex flex-col gap-1 bg-white/5 rounded-xl px-3 py-2 border border-white/10">
+            <div class="flex items-center justify-between"><span class="text-white/85 font-bold">مطر ليلي</span><span id="mixVal-rain" class="font-en text-[10px] text-amber-300">0%</span></div>
+            <input type="range" id="mix-rain" min="0" max="1" step="0.05" value="0" oninput="setMixerChannel('rain', this.value)" class="w-full accent-amber-400" />
+          </label>
+          <label class="flex flex-col gap-1 bg-white/5 rounded-xl px-3 py-2 border border-white/10">
+            <div class="flex items-center justify-between"><span class="text-white/85 font-bold">نار هادية</span><span id="mixVal-fire" class="font-en text-[10px] text-orange-300">0%</span></div>
+            <input type="range" id="mix-fire" min="0" max="1" step="0.05" value="0" oninput="setMixerChannel('fire', this.value)" class="w-full accent-orange-400" />
+          </label>
+          <label class="flex flex-col gap-1 bg-white/5 rounded-xl px-3 py-2 border border-white/10">
+            <div class="flex items-center justify-between"><span class="text-white/85 font-bold">موج بحر</span><span id="mixVal-ocean" class="font-en text-[10px] text-sky-300">0%</span></div>
+            <input type="range" id="mix-ocean" min="0" max="1" step="0.05" value="0" oninput="setMixerChannel('ocean', this.value)" class="w-full accent-sky-400" />
+          </label>
+          <label class="flex flex-col gap-1 bg-white/5 rounded-xl px-3 py-2 border border-white/10">
+            <div class="flex items-center justify-between"><span class="text-white/85 font-bold">ضوضاء عميقة</span><span id="mixVal-brown" class="font-en text-[10px] text-purple-300">0%</span></div>
+            <input type="range" id="mix-brown" min="0" max="1" step="0.05" value="0" oninput="setMixerChannel('brown', this.value)" class="w-full accent-purple-400" />
+          </label>
         </div>
+
+        <!-- Focus Finish Sound Selector + Built-in YouTube / Lo-Fi / Quran Player (#4) -->
+        <div class="border-t border-white/10 pt-3 flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-3 text-xs">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="text-white/75 font-bold">صوت انتهاء الجلسة:</span>
+            <select id="focusFinishSoundSel" onchange="setFocusFinishSound(this.value)" class="bg-black/60 border border-white/15 rounded-xl px-2.5 py-1.5 text-xs text-white outline-none">
+              <option value="bowl">جرس تبتي هادي (Zen Bowl)</option>
+              <option value="crystal">نغمة كريستال (Crystal)</option>
+              <option value="pulse">نبضة دافية (Subtle Pulse)</option>
+            </select>
+            <button onclick="playFinishSound()" class="px-2.5 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-[11px] font-bold transition">تجربة</button>
+          </div>
+          <div class="flex flex-wrap items-center gap-2 flex-1 lg:justify-end">
+            <input id="ytFocusUrl" type="text" placeholder="رابط YouTube (Lo-Fi / قرآن / موسيقى)..." class="bg-black/55 border border-white/15 rounded-xl px-3 py-1.5 text-xs text-white flex-1 max-w-xs outline-none font-en" />
+            <button onclick="loadFocusYouTube()" class="px-3 py-1.5 rounded-xl bg-amber-400/20 hover:bg-amber-400/35 border border-amber-300/40 text-amber-200 font-bold text-xs transition">تشغيل</button>
+            <button onclick="clearFocusYouTube()" id="ytClearBtn" class="hidden px-2.5 py-1.5 rounded-xl bg-rose-500/20 border border-rose-400/40 text-rose-200 text-xs">إغلاق</button>
+          </div>
+        </div>
+        <div id="ytFocusContainer" class="hidden pt-1"></div>
       </div>
 
       <div class="text-center text-[11px] text-white/45 mt-2">
@@ -747,6 +963,9 @@
           <button onclick="setColorPreset('nordic')" id="cp-nordic" class="cp-btn p-2.5 rounded-xl border text-right font-bold transition font-en">Nordic Mist</button>
           <button onclick="setColorPreset('espresso')" id="cp-espresso" class="cp-btn p-2.5 rounded-xl border text-right font-bold transition font-en">Espresso Gold</button>
           <button onclick="setColorPreset('mono')" id="cp-mono" class="cp-btn p-2.5 rounded-xl border text-right font-bold transition font-en">Monochrome Pro</button>
+          <button onclick="setColorPreset('oled')" id="cp-oled" class="cp-btn p-2.5 rounded-xl border text-right font-bold transition font-en">OLED Pure Black</button>
+          <button onclick="setColorPreset('paper')" id="cp-paper" class="cp-btn p-2.5 rounded-xl border text-right font-bold transition font-en">Paper Ink (دافي)</button>
+          <button onclick="setColorPreset('biolab')" id="cp-biolab" class="cp-btn p-2.5 rounded-xl border text-right font-bold transition font-en">Cyber Bio-Lab</button>
           <button onclick="setColorPreset('custom')" id="cp-custom" class="cp-btn p-2.5 rounded-xl border text-right font-bold transition">ألوان مخصصة ✦</button>
         </div>
 
@@ -778,6 +997,20 @@
           </div>
           <input type="range" id="glowSlider" min="0" max="150" step="10" value="100" oninput="setGlowLevel(this.value)" class="w-full accent-amber-400" />
         </div>
+        <!-- #18 3 Interactive Background Modes -->
+        <div class="space-y-1.5">
+          <div class="text-[11px]" style="color: var(--text-secondary);">نمط الخلفية التفاعلية</div>
+          <div class="grid grid-cols-3 gap-1.5 text-[11px]">
+            <button onclick="setBgMode('mesh')" id="bgm-mesh" class="bgm-btn py-2 rounded-lg border font-bold transition">سديم لوني</button>
+            <button onclick="setBgMode('dots')" id="bgm-dots" class="bgm-btn py-2 rounded-lg border font-bold transition">نقاط تفاعلية</button>
+            <button onclick="setBgMode('stars')" id="bgm-stars" class="bgm-btn py-2 rounded-lg border font-bold transition">نجوم هادية</button>
+          </div>
+        </div>
+        <!-- #2 Circadian Ambient Glow -->
+        <label class="flex items-center justify-between p-2.5 rounded-xl border cursor-pointer text-xs" style="background: var(--bg-elev); border-color: var(--border-subtle);">
+          <span>إضاءة تلقائية حسب وقت بلقاس (Circadian)</span>
+          <input type="checkbox" id="togCircadian" onchange="toggleWidget('circadianGlow', this.checked)" class="accent-amber-400" />
+        </label>
       </div>
 
       <!-- Typography & Card Radius -->
@@ -793,6 +1026,15 @@
           <button onclick="setCardRadius(22)" id="cr-22" class="cr-btn py-2 rounded-xl border font-bold transition">متوازنة</button>
           <button onclick="setCardRadius(30)" id="cr-30" class="cr-btn py-2 rounded-xl border font-bold transition">ناعمة</button>
         </div>
+        <!-- #19 Editorial English / Numeric Font -->
+        <div class="space-y-1.5 pt-1">
+          <div class="text-[11px]" style="color: var(--text-secondary);">خط الأرقام والإنجليزي</div>
+          <div class="grid grid-cols-3 gap-1.5 text-[11px]">
+            <button onclick="setEnglishFont('Space Grotesk')" id="ef-Space" class="ef-btn py-2 rounded-xl border font-bold transition" style="font-family:'Space Grotesk',sans-serif;">Space</button>
+            <button onclick="setEnglishFont('JetBrains Mono')" id="ef-JetBrains" class="ef-btn py-2 rounded-xl border font-bold transition" style="font-family:'JetBrains Mono',monospace;">Mono</button>
+            <button onclick="setEnglishFont('Outfit')" id="ef-Outfit" class="ef-btn py-2 rounded-xl border font-bold transition" style="font-family:'Outfit',sans-serif;">Outfit</button>
+          </div>
+        </div>
       </div>
 
       <!-- Personalization & Widgets -->
@@ -807,6 +1049,19 @@
             <span>إظهار الحلقة المتحركة في الهيرو</span>
             <input type="checkbox" id="togRing" onchange="toggleWidget('showRing', this.checked)" class="accent-amber-400" />
           </label>
+          <!-- #4 Hero Cover Banner -->
+          <div class="p-2.5 rounded-xl border space-y-2" style="background: var(--bg-elev); border-color: var(--border-subtle);">
+            <div class="flex items-center justify-between">
+              <span>غلاف علوي سينمائي للهيرو</span>
+              <label class="text-[11px] font-bold cursor-pointer underline" style="color: var(--accent);">رفع صورة<input type="file" accept="image/*" class="hidden" onchange="uploadHeroCover(this)" /></label>
+            </div>
+            <div class="grid grid-cols-4 gap-1 text-[10px]">
+              <button onclick="setHeroCover('none')" id="hc-none" class="hc-btn py-1.5 rounded-lg border font-bold">بدون</button>
+              <button onclick="setHeroCover('berlin')" id="hc-berlin" class="hc-btn py-1.5 rounded-lg border font-bold">برلين</button>
+              <button onclick="setHeroCover('desk')" id="hc-desk" class="hc-btn py-1.5 rounded-lg border font-bold">المكتب</button>
+              <button onclick="setHeroCover('gym')" id="hc-gym" class="hc-btn py-1.5 rounded-lg border font-bold">الجيم</button>
+            </div>
+          </div>
           <label class="flex items-center justify-between p-2.5 rounded-xl border cursor-pointer" style="background: var(--bg-elev); border-color: var(--border-subtle);">
             <span>إظهار كارت Top 3 النهاردة</span>
             <input type="checkbox" id="togTop3" onchange="toggleWidget('showTop3', this.checked)" class="accent-amber-400" />
@@ -841,14 +1096,23 @@
           </div>
           <input type="range" id="glassSlider" min="48" max="98" step="2" value="82" oninput="setGlassOpacity(this.value)" class="w-full accent-amber-400" />
         </div>
+        <!-- #6 Contrast Depth Slider -->
+        <div>
+          <div class="flex items-center justify-between text-xs mb-1.5">
+            <span style="color: var(--text-secondary);">عمق التباين والوضوح (Contrast)</span>
+            <span id="contrastValLabel" class="font-en font-bold" style="color: var(--accent);">100%</span>
+          </div>
+          <input type="range" id="contrastSlider" min="88" max="118" step="2" value="100" oninput="setContrastDepth(this.value)" class="w-full accent-amber-400" />
+        </div>
       </div>
 
       <!-- 6. UI Sound + Default Landing Page -->
       <div class="space-y-3 pt-2 border-t" style="border-color: var(--border-subtle);">
         <div class="text-xs font-bold" style="color: var(--accent);">6. أصوات التفاعل والصفحة الافتراضية</div>
-        <div class="grid grid-cols-3 gap-2 text-xs">
+        <div class="grid grid-cols-4 gap-1.5 text-[11px]">
           <button onclick="setUiSound('crystal')" id="us-crystal" class="py-2 rounded-xl border font-bold transition">كريستال</button>
           <button onclick="setUiSound('soft')" id="us-soft" class="py-2 rounded-xl border font-bold transition">هادئ</button>
+          <button onclick="setUiSound('mechanical')" id="us-mechanical" class="py-2 rounded-xl border font-bold transition">ميكانيكي</button>
           <button onclick="setUiSound('mute')" id="us-mute" class="py-2 rounded-xl border font-bold transition">صامت</button>
         </div>
         <div class="flex items-center justify-between gap-2 text-xs">
@@ -885,6 +1149,7 @@
 
       <!-- Reset Button -->
       <div class="pt-3 border-t" style="border-color: var(--border-subtle);">
+        <button onclick="closeCustomizer(); openSyncToolsModal();" class="btn-accent w-full py-2.5 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 mb-2"><i data-lucide="cloud" class="w-4 h-4"></i><span>المزامنة والنسخ وتذكيرات الآيفون</span></button>
         <button onclick="resetCustomPrefs()" class="btn-ghost w-full py-2.5 rounded-xl text-xs font-bold">رجّع إعدادات الشكل للافتراضي</button>
       </div>
     </div>
@@ -907,7 +1172,7 @@
   </div>
 
   <!-- iOS-Style Mobile Bottom Tab Bar -->
-  <nav id="iosBottomBar" class="lg:hidden grid grid-cols-6 gap-1" aria-label="التنقل السفلي للموبايل">
+  <nav id="iosBottomBar" class="lg:hidden grid grid-cols-5 gap-1" aria-label="التنقل السفلي للموبايل">
     <button onclick="switchView('today')" id="bnav-today" class="ios-tab-btn active">
       <i data-lucide="layout-dashboard" class="w-5 h-5"></i><span>اليوم</span>
     </button>
@@ -923,9 +1188,6 @@
     <button onclick="switchView('analytics')" id="bnav-analytics" class="ios-tab-btn">
       <i data-lucide="activity" class="w-5 h-5"></i><span>التحليل</span>
     </button>
-    <button onclick="switchView('archive')" id="bnav-archive" class="ios-tab-btn">
-      <i data-lucide="archive" class="w-5 h-5"></i><span>الأرشيف</span>
-    </button>
   </nav>
 
   <!-- #17 macOS-Style Floating Glass Dock (optional via Customizer) -->
@@ -935,7 +1197,6 @@
     <button onclick="switchView('languages')" id="dock-languages" class="dock-item w-10 h-10 rounded-xl flex items-center justify-center" title="اللغات (3)"><i data-lucide="languages" class="w-5 h-5"></i></button>
     <button onclick="switchView('vision')" id="dock-vision" class="dock-item w-10 h-10 rounded-xl flex items-center justify-center" title="الرؤية (4)"><i data-lucide="sparkles" class="w-5 h-5"></i></button>
     <button onclick="switchView('analytics')" id="dock-analytics" class="dock-item w-10 h-10 rounded-xl flex items-center justify-center" title="التحليل (5)"><i data-lucide="activity" class="w-5 h-5"></i></button>
-    <button onclick="switchView('archive')" id="dock-archive" class="dock-item w-10 h-10 rounded-xl flex items-center justify-center" title="الأرشيف (6)"><i data-lucide="archive" class="w-5 h-5"></i></button>
     <div class="w-px h-6 mx-1" style="background: var(--border-subtle);"></div>
     <button onclick="openFocusMode()" class="dock-item w-10 h-10 rounded-xl flex items-center justify-center" style="background: var(--accent-soft); color: var(--accent);" title="وضع التركيز (F)"><i data-lucide="maximize-2" class="w-4 h-4"></i></button>
   </nav>
@@ -1317,6 +1578,8 @@
         customResources: {}, // [{ id, term, meaning, example, mastered }]
         openStages: { st_py: true, st_sql: false, st_ml: false, st_ai: false, st_bio: false, en_b1: true, en_b2: false, de_a1: true, de_a2: false, de_b1b2: false },
         resourceFilter: 'all',
+        langResSkill: 'all',
+        certStatus: {},
         goals: JSON.parse(JSON.stringify(DEFAULT_GOALS)),
         customVisionImgs: {},
         memories: [],
@@ -1342,6 +1605,11 @@
           floatingDock: false,
           zenMode: false,
           arabicFont: 'Cairo',
+          englishFont: 'Space Grotesk',
+          bgMode: 'mesh',
+          circadianGlow: true,
+          heroCover: 'none',
+          heroCoverCustom: '',
           glassOpacity: 82,
           uiSound: 'crystal',
           defaultPage: 'today'
@@ -1435,6 +1703,24 @@
     function playSoftChime(freq1 = 528, freq2 = 660) {
       const mode = (state.prefs && state.prefs.uiSound) || 'crystal';
       if (mode === 'mute') return;
+      if (mode === 'mechanical') {
+        try {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (!AC) return;
+          if (!chimeCtx) chimeCtx = new AC();
+          if (chimeCtx.state === 'suspended') chimeCtx.resume();
+          const now = chimeCtx.currentTime;
+          const buf = chimeCtx.createBuffer(1, Math.floor(chimeCtx.sampleRate * 0.025), chimeCtx.sampleRate);
+          const d = buf.getChannelData(0);
+          for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * Math.exp(-i / (d.length * 0.22));
+          const src = chimeCtx.createBufferSource(); src.buffer = buf;
+          const bp = chimeCtx.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 1850; bp.Q.value = 1.4;
+          const g = chimeCtx.createGain(); g.gain.setValueAtTime(0.22, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.025);
+          src.connect(bp); bp.connect(g); g.connect(chimeCtx.destination);
+          src.start(now);
+        } catch (e) {}
+        return;
+      }
       if (mode === 'soft') { freq1 = Math.round(freq1 * 0.72); freq2 = Math.round(freq2 * 0.72); }
       try {
         const AC = window.AudioContext || window.webkitAudioContext;
@@ -1577,7 +1863,7 @@
       return risky;
     }
 
-    function toggleHabit(habitId, dk = todayKey()) {
+    function toggleHabit(habitId, dk = todayKey(), btnEl = null) {
       const day = ensureDay(dk);
       if (day.habits[habitId]) { delete day.habits[habitId]; saveState(); renderAll(); return; }
       if (dk === todayKey() && (habitId === 'english' || habitId === 'german')) {
@@ -1591,8 +1877,18 @@
       saveState();
       playSoftChime(528, 660);
       const h = state.habits.find(x => x.id === habitId);
+      if (btnEl && btnEl.closest) {
+        const card = btnEl.closest('.rounded-2xl');
+        if (card) {
+          const rip = document.createElement('span');
+          rip.className = 'habit-ripple-fx';
+          rip.style.background = `radial-gradient(circle, ${(h && h.color) || '#f5c451'}88 0%, transparent 70%)`;
+          card.appendChild(rip);
+          setTimeout(() => rip.remove(), 700);
+        }
+      }
       toast(`تم تسجيل "${h ? h.name : habitId}" بنجاح ✓`, 'ok');
-      renderAll();
+      setTimeout(() => renderAll(), btnEl ? 220 : 0);
     }
 
     // =========================================================================
@@ -1652,7 +1948,7 @@
                         <div class="text-xs mt-1" style="color: var(--text-secondary);">المرساة: ${esc(h.anchor)}</div>
                         <div class="text-[11px] mt-0.5" style="color: var(--text-muted);">بتستبدل: ${esc(h.replaces)}</div>
                       </div>
-                      <button onclick="toggleHabit('${h.id}')" class="w-11 h-11 rounded-xl border flex items-center justify-center shrink-0 transition-all"
+                      <button onclick="toggleHabit('${h.id}', todayKey(), this)" class="w-11 h-11 rounded-xl border flex items-center justify-center shrink-0 transition-all"
                         style="background: ${done ? hc : 'transparent'}; border-color: ${hc}; color: ${done ? '#090b12' : hc};"
                         aria-label="تسجيل ${esc(h.name)}">
                         <i data-lucide="${done ? 'check' : 'circle'}" class="w-5 h-5"></i>
@@ -1736,6 +2032,7 @@
 
           <!-- Vibrant Violet + Gold Hero Surface -->
           <section class="studio-panel hero-surface p-6 lg:p-8 mb-6 relative overflow-hidden">
+            ${getHeroCoverUrl() ? `<div class="hero-cover-bg" style="background-image: url('${getHeroCoverUrl()}');"></div>` : ''}
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
               <div class="${p.showRing === false ? 'lg:col-span-12' : 'lg:col-span-7'} space-y-5">
                 <div class="flex flex-wrap items-center gap-2 text-xs">
@@ -1773,6 +2070,9 @@
                 <div class="flex flex-wrap items-center gap-3 pt-1">
                   <button onclick="openFocusMode()" class="btn-gold px-5 py-3 rounded-xl text-sm flex items-center gap-2">
                     <i data-lucide="maximize-2" class="w-4 h-4"></i><span>دخول وضع التركيز بملء الشاشة</span>
+                  </button>
+                  <button onclick="openQuick15Modal()" class="btn-ghost px-4 py-3 rounded-xl text-sm flex items-center gap-2 border" style="border-color: var(--border-strong); color: var(--accent);">
+                    <i data-lucide="zap" class="w-4 h-4"></i><span>عندي 15 دقيقة دلوقتي</span>
                   </button>
                   <button onclick="switchView('languages')" class="px-4 py-3 rounded-xl text-sm font-bold flex items-center gap-2 border transition" style="background: rgba(56,189,248,0.14); border-color: rgba(56,189,248,0.4); color: #7dd3fc;">
                     <i data-lucide="languages" class="w-4 h-4"></i><span>استوديو اللغات (EN & DE)</span>
@@ -2153,6 +2453,7 @@
             <div class="seg-bar">${Array.from({ length: 20 }, (_, i) => `<div class="seg-cell ${i < filledSegs ? 'filled-teal' : ''}"></div>`).join('')}</div>
           </section>
           ${stagesHtml}
+          ${renderCertsAndBioHub()}
         </div>
       `;
     }
@@ -2466,6 +2767,7 @@
               ` : ''}
             </aside>
           </div>
+          ${renderLangSkillResources(lang)}
         </div>
       `;
     }
@@ -2928,15 +3230,20 @@
                     <button onclick="saveWeeklyReviewToJar()" class="btn-ghost px-3 py-1.5 rounded-xl text-xs font-bold">حفظ في الذكريات</button>
                   </div>
                 </div>
+                ${(() => {
+                  const delta = getWeekOverWeekDelta();
+                  const badge = (d) => d === null ? '' : `<span class="mr-2 px-1.5 py-0.5 rounded-md text-[10px] font-en font-bold ${d >= 0 ? 'bg-emerald-500/20 text-emerald-300' : 'bg-rose-500/20 text-rose-300'}">${d >= 0 ? '+' : ''}${d}% عن الأسبوع اللي فات</span>`;
+                  return `
                 <div class="grid grid-cols-2 gap-3 mt-4">
                   <div class="p-3.5 rounded-xl border border-purple-400/30 bg-purple-500/10">
                     <div class="text-[11px]" style="color: var(--text-secondary);">إجمالي التزام العادات</div>
-                    <div class="font-en text-2xl font-black mt-1 text-purple-300">${weekly.totalChecks}</div>
+                    <div class="font-en text-2xl font-black mt-1 text-purple-300 flex items-center flex-wrap gap-1">${weekly.totalChecks}${badge(delta.checksPct)}</div>
                   </div>
                   <div class="p-3.5 rounded-xl border border-pink-400/30 bg-pink-500/10">
                     <div class="text-[11px]" style="color: var(--text-secondary);">دقائق التركيز</div>
-                    <div class="font-en text-2xl font-black mt-1 text-pink-300">${weekly.focusMins} <span class="text-xs font-sans font-normal">د</span></div>
-                  </div>
+                    <div class="font-en text-2xl font-black mt-1 text-pink-300 flex items-center flex-wrap gap-1">${weekly.focusMins} <span class="text-xs font-sans font-normal">د</span>${badge(delta.focusPct)}</div>
+                  </div>`;
+                })()}
                   <div class="p-3.5 rounded-xl border" style="background: var(--bg-elev); border-color: var(--border-subtle);">
                     <div class="text-[11px]" style="color: var(--text-muted);">أقوى عادة</div>
                     <div class="text-xs sm:text-sm font-bold mt-1 truncate">${esc(weekly.topHabit)}</div>
@@ -3027,6 +3334,7 @@
               </div>
             `}
           </section>
+          ${renderMilestoneBadges()}
         </div>
       `;
     }
@@ -3412,21 +3720,50 @@
     }
     function setFocusTheme(theme) {
       state.focusTheme = theme; saveState();
-      ['aurora', 'orbital', 'ember'].forEach(t => {
+      ['aurora', 'orbital', 'ember', 'rain', 'cosmos', 'waves', 'custom'].forEach(t => {
         const b = document.getElementById('ft-' + t); if (!b) return;
         b.style.background = t === theme ? 'rgba(245,196,81,0.28)' : 'transparent';
         b.style.color = t === theme ? '#fde68a' : 'rgba(255,255,255,0.72)';
       });
+      const cbg = document.getElementById('focusCustomBg');
+      if (cbg) {
+        if (theme === 'custom' && state.prefs && state.prefs.focusCustomBg) {
+          cbg.style.backgroundImage = `url('${state.prefs.focusCustomBg}')`;
+          cbg.style.display = 'block';
+        } else { cbg.style.display = 'none'; }
+      }
+      const arcColors = { aurora: '#34d399', orbital: '#38bdf8', ember: '#f5c451', rain: '#38bdf8', cosmos: '#c084fc', waves: '#2dd4bf', custom: '#f5c451' };
       const arc = document.getElementById('focusRingArc');
-      if (arc) arc.setAttribute('stroke', theme === 'aurora' ? '#34d399' : theme === 'orbital' ? '#38bdf8' : '#f5c451');
+      if (arc) arc.setAttribute('stroke', arcColors[theme] || '#34d399');
       initFocusParticles();
     }
     function updateFocusClockUI() {
-      const m = Math.floor(focusState.remSec / 60), s = focusState.remSec % 60;
+      const isFlow = focusState.mode === 'flowtime';
+      const secVal = isFlow ? (focusState.elapsedSec || 0) : focusState.remSec;
+      const m = Math.floor(secVal / 60), s = secVal % 60;
       const clock = document.getElementById('focusClock');
       if (clock) clock.textContent = `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
       const arc = document.getElementById('focusRingArc');
-      if (arc) arc.setAttribute('stroke-dashoffset', (904.78 * (1 - (focusState.totalSec > 0 ? focusState.remSec / focusState.totalSec : 0))).toFixed(2));
+      const ratio = isFlow ? ((secVal % 3600) / 3600) : (focusState.totalSec > 0 ? focusState.remSec / focusState.totalSec : 0);
+      const isLast3 = !isFlow && focusState.running && focusState.remSec > 0 && focusState.remSec <= 180;
+      if (arc) {
+        arc.setAttribute('stroke-dashoffset', (904.78 * (1 - ratio)).toFixed(2));
+        if (isLast3) { arc.setAttribute('stroke', '#f5c451'); arc.classList.add('focus-last3-glow'); }
+        else { arc.classList.remove('focus-last3-glow'); }
+      }
+      const mm = String(m).padStart(2, '0'), ss = String(s).padStart(2, '0'), tStr = `${mm}:${ss}`;
+      const fm = document.getElementById('flipMin'), fs = document.getElementById('flipSec');
+      if (fm) fm.textContent = mm; if (fs) fs.textContent = ss;
+      const mc = document.getElementById('focusMinClock'), mb = document.getElementById('focusMinBar');
+      if (mc) mc.textContent = tStr;
+      if (mb) {
+        mb.style.width = Math.round(ratio * 100) + '%';
+        mb.style.background = isLast3 ? 'linear-gradient(90deg, #f5c451, #fb923c)' : 'linear-gradient(90deg, #34d399, #38bdf8)';
+      }
+      const pc = document.getElementById('focusPulseClock');
+      if (pc) pc.textContent = tStr;
+      const tName = getFocusTargetName();
+      ['focusFlipTask', 'focusMinTask', 'focusPulseTask'].forEach(id => { const el = document.getElementById(id); if (el) el.textContent = tName; });
       const btn = document.getElementById('focusPlayBtn'), status = document.getElementById('focusStatusLabel');
       if (btn) {
         btn.innerHTML = focusState.running ? '<i data-lucide="pause" class="w-5 h-5"></i><span>إيقاف مؤقت</span>' : '<i data-lucide="play" class="w-5 h-5"></i><span>ابدأ الجلسة</span>';
@@ -3454,8 +3791,42 @@
         }
       }
     }
+    function setFocusMode(mode) {
+      if (focusState.running) { clearInterval(focusState.intervalId); focusState.running = false; }
+      focusState.mode = mode;
+      focusState.elapsedSec = 0;
+      if (mode === 'countdown') { focusState.totalSec = (state.focusMinutes || 25) * 60; focusState.remSec = focusState.totalSec; }
+      const b1 = document.getElementById('fm-countdown'), b2 = document.getElementById('fm-flowtime');
+      const pm = document.getElementById('focusPresetMins'), fb = document.getElementById('flowFinishBtn');
+      if (b1 && b2) {
+        b1.className = mode === 'countdown' ? 'px-3 py-1.5 rounded-xl text-xs font-bold border border-amber-300/60 bg-amber-400/20 text-amber-200 transition' : 'px-3 py-1.5 rounded-xl text-xs font-bold border border-white/15 bg-black/40 text-white/75 transition';
+        b2.className = mode === 'flowtime' ? 'px-3 py-1.5 rounded-xl text-xs font-bold border border-emerald-300/60 bg-emerald-400/20 text-emerald-200 transition' : 'px-3 py-1.5 rounded-xl text-xs font-bold border border-white/15 bg-black/40 text-white/75 transition';
+      }
+      if (pm) pm.classList.toggle('hidden', mode === 'flowtime');
+      if (fb) fb.classList.toggle('hidden', mode !== 'flowtime');
+      updateFocusClockUI();
+    }
+    function finishFlowtimeSession() {
+      if (focusState.mode !== 'flowtime') return;
+      clearInterval(focusState.intervalId); focusState.running = false;
+      const mins = Math.max(1, Math.round((focusState.elapsedSec || 0) / 60));
+      const brk = Math.max(3, Math.round(mins / 5));
+      const targetName = getFocusTargetName();
+      state.focusSessions.unshift({ id: 'fs_' + Date.now(), date: todayKey(), ts: Date.now(), minutes: mins, targetId: state.focusTargetId, targetName });
+      if (document.getElementById('focusAutoCheck')?.checked && state.focusTargetId && state.focusTargetId !== 'free' && !isDone(state.focusTargetId, todayKey())) {
+        toggleHabit(state.focusTargetId, todayKey());
+      }
+      focusState.elapsedSec = 0; saveState(); playSoftChime(528, 792); updateFocusClockUI(); renderHUD();
+      toast(`عاش يا بطل! ركّزت ${mins} دقيقة — أنسب راحة ليك دلوقتي: ${brk} دقايق ✓`, 'ok');
+    }
     function toggleFocusTimer() {
       if (focusState.running) { clearInterval(focusState.intervalId); focusState.running = false; updateFocusClockUI(); return; }
+      if (focusState.mode === 'flowtime') {
+        focusState.elapsedSec = focusState.elapsedSec || 0;
+        focusState.running = true; playSoftChime(440, 528); updateFocusClockUI();
+        focusState.intervalId = setInterval(() => { focusState.elapsedSec++; updateFocusClockUI(); }, 1000);
+        return;
+      }
       if (focusState.remSec <= 0) focusState.remSec = focusState.totalSec;
       focusState.running = true; playSoftChime(440, 528); updateFocusClockUI();
       focusState.intervalId = setInterval(() => {
@@ -3465,7 +3836,7 @@
     }
     function resetFocusTimer() { clearInterval(focusState.intervalId); focusState.running = false; focusState.remSec = focusState.totalSec; updateFocusClockUI(); }
     function onFocusComplete() {
-      playSoftChime(528, 792);
+      playFinishSound();
       const mins = Math.round(focusState.totalSec / 60), targetName = getFocusTargetName();
       state.focusSessions.unshift({ id: 'fs_' + Date.now(), date: todayKey(), ts: Date.now(), minutes: mins, targetId: state.focusTargetId, targetName });
       if (document.getElementById('focusAutoCheck')?.checked && state.focusTargetId && state.focusTargetId !== 'free' && !isDone(state.focusTargetId, todayKey())) {
@@ -3521,6 +3892,42 @@
             g.addColorStop(0, col); g.addColorStop(1, 'rgba(0,0,0,0)');
             ctx.fillStyle = g; ctx.fill();
           }
+        } else if (theme === 'rain') {
+          ctx.fillStyle = '#050814'; ctx.fillRect(0, 0, w, h);
+          const g = ctx.createRadialGradient(w*0.5, h*0.15, 20, w*0.5, h*0.4, Math.max(w,h)*0.7);
+          g.addColorStop(0, 'rgba(56,189,248,0.16)'); g.addColorStop(1, 'rgba(0,0,0,0)');
+          ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
+          ctx.strokeStyle = 'rgba(56,189,248,0.34)'; ctx.lineWidth = 1.4;
+          for (let i = 0; i < 65; i++) {
+            const rx = ((i * 97.3) % w);
+            const ry = ((t * 420 * (0.7 + (i % 5)*0.15) + i * 83) % (h + 60)) - 40;
+            ctx.beginPath(); ctx.moveTo(rx, ry); ctx.lineTo(rx - 4, ry + 26); ctx.stroke();
+          }
+        } else if (theme === 'cosmos') {
+          const bg = ctx.createRadialGradient(w*0.35, h*0.35, 30, w*0.5, h*0.5, Math.max(w,h)*0.8);
+          bg.addColorStop(0, '#160c2e'); bg.addColorStop(0.55, '#070918'); bg.addColorStop(1, '#020308');
+          ctx.fillStyle = bg; ctx.fillRect(0, 0, w, h);
+          for (let i = 0; i < 95; i++) {
+            const sx = ((i * 137.5 + t * (4 + (i % 3)*3)) % w);
+            const sy = ((i * 89.7) % h);
+            const a = 0.25 + 0.7 * (0.5 + 0.5 * Math.sin(t * 2.5 + i));
+            ctx.fillStyle = i % 4 === 0 ? `rgba(192,132,252,${a.toFixed(2)})` : `rgba(226,232,240,${a.toFixed(2)})`;
+            ctx.beginPath(); ctx.arc(sx, sy, 0.8 + (i % 3)*0.6, 0, Math.PI*2); ctx.fill();
+          }
+        } else if (theme === 'waves') {
+          ctx.fillStyle = '#040a12'; ctx.fillRect(0, 0, w, h);
+          for (let i = 0; i < 5; i++) {
+            ctx.beginPath();
+            const by = h * (0.35 + i * 0.11);
+            for (let x = 0; x <= w; x += 24) {
+              const y = by + Math.sin(x * 0.005 + t * (1.2 + i * 0.22) + i) * (28 + i * 7);
+              if (x === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+            }
+            ctx.strokeStyle = i % 2 === 0 ? 'rgba(45,212,191,0.28)' : 'rgba(139,92,246,0.24)';
+            ctx.lineWidth = 2.2; ctx.stroke();
+          }
+        } else if (theme === 'custom') {
+          ctx.clearRect(0, 0, w, h);
         } else if (theme === 'orbital') {
           const bg = ctx.createRadialGradient(w / 2, h / 2, 40, w / 2, h / 2, Math.max(w, h) * 0.75);
           bg.addColorStop(0, '#10203a'); bg.addColorStop(0.6, '#070c18'); bg.addColorStop(1, '#04050b');
@@ -3577,7 +3984,9 @@
       window.addEventListener('resize', () => { resize(); if (focusState.open) resizeFocusCanvas(); });
 
       const prefersReduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      let t = 0;
+      let t = 0, ptrX = -999, ptrY = -999;
+      window.addEventListener('pointermove', e => { ptrX = e.clientX; ptrY = e.clientY; }, { passive: true });
+      const stars = Array.from({ length: 85 }, () => ({ x: Math.random(), y: Math.random(), r: 0.7 + Math.random() * 1.5, tw: Math.random() * Math.PI * 2 }));
 
       const palettes = {
         today:     { c1: 'rgba(139,92,246,0.22)',  c2: 'rgba(245,196,81,0.18)',  p1: 'rgba(245,196,81,0.45)',  p2: 'rgba(167,139,250,0.42)' },
@@ -3601,6 +4010,43 @@
             p1: hexToRgba(c1hex, 0.48),
             p2: hexToRgba(c2hex, 0.44)
           };
+        } else if (prefs.circadianGlow !== false) {
+          const hr = cairoNow().getHours();
+          if (hr >= 5 && hr < 11) pal = { c1: 'rgba(251,191,36,0.22)', c2: 'rgba(56,189,248,0.18)', p1: 'rgba(251,191,36,0.48)', p2: 'rgba(56,189,248,0.42)' };
+          else if (hr >= 11 && hr < 17) pal = { c1: 'rgba(45,212,191,0.20)', c2: 'rgba(99,102,241,0.16)', p1: 'rgba(45,212,191,0.45)', p2: 'rgba(129,140,248,0.42)' };
+        }
+        const bgMode = prefs.bgMode || 'mesh';
+        if (bgMode === 'dots') {
+          const step = w < 640 ? 30 : 36;
+          ctx.save();
+          for (let gx = step/2; gx < w; gx += step) {
+            for (let gy = step/2; gy < h; gy += step) {
+              const dist = Math.hypot(gx - ptrX, gy - ptrY);
+              const near = Math.max(0, 1 - dist / 140);
+              ctx.beginPath();
+              ctx.arc(gx, gy, 1.15 + near * 2.4, 0, Math.PI * 2);
+              ctx.fillStyle = near > 0.05 ? pal.p1 : (state.theme === 'light' ? 'rgba(15,23,42,0.10)' : 'rgba(255,255,255,0.09)');
+              ctx.fill();
+            }
+          }
+          ctx.restore();
+          requestAnimationFrame(loop);
+          return;
+        }
+        if (bgMode === 'stars') {
+          const motionMultS = prefs.motion === 'off' ? 0 : prefs.motion === 'calm' ? 0.45 : prefs.motion === 'vivid' ? 1.9 : 1;
+          t += 0.012 * motionMultS;
+          ctx.save();
+          for (const st of stars) {
+            const a = 0.25 + 0.6 * (0.5 + 0.5 * Math.sin(t * 2 + st.tw));
+            ctx.beginPath();
+            ctx.arc(st.x * w, st.y * h, st.r, 0, Math.PI * 2);
+            ctx.fillStyle = state.theme === 'light' ? `rgba(99,102,241,${(a*0.35).toFixed(2)})` : `rgba(226,232,240,${a.toFixed(2)})`;
+            ctx.fill();
+          }
+          ctx.restore();
+          requestAnimationFrame(loop);
+          return;
         }
         const motionMult = prefs.motion === 'off' ? 0 : prefs.motion === 'calm' ? 0.45 : prefs.motion === 'vivid' ? 1.9 : 1;
         const glowMult = (prefs.glow != null ? prefs.glow : 100) / 100;
@@ -3652,10 +4098,10 @@
     // =========================================================================
     function getCairoPhaseLabel() {
       const hr = cairoNow().getHours();
-      if (hr >= 5 && hr < 12) return 'صباح القاهرة';
-      if (hr >= 12 && hr < 17) return 'ظهيرة القاهرة';
-      if (hr >= 17 && hr < 20) return 'مساء القاهرة';
-      return 'ليل القاهرة';
+      if (hr >= 5 && hr < 12) return 'صباح بلقاس';
+      if (hr >= 12 && hr < 17) return 'ظهيرة بلقاس';
+      if (hr >= 17 && hr < 20) return 'مساء بلقاس';
+      return 'ليل بلقاس';
     }
     function toggleTheme() {
       state.theme = state.theme === 'dark' ? 'light' : 'dark';
@@ -3672,7 +4118,8 @@
       const tk = todayKey(), doneCount = state.habits.filter(h => isDone(h.id, tk)).length;
       document.documentElement.setAttribute('data-page', state.activeView || 'today');
       const setTxt = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
-      setTxt('cairoDateLabel', `القاهرة • ${tk}`);
+      setTxt('cairoDateLabel', `بلقاس • ${tk}`);
+      const hp = document.getElementById('topProgressFill'); if (hp) hp.style.width = Math.round((doneCount / (state.habits.length || 1)) * 100) + '%';
       setTxt('hudHabits', `اليوم ${doneCount}/${state.habits.length}`);
       setTxt('hudStreak', `Streak ${bestStreakOverall()} يوم`);
       setTxt('hudFocus', `تركيز ${todayFocusMinutes()} د`);
@@ -3701,6 +4148,7 @@
     }
     function renderAll() {
       renderHUD();
+      if (state.activeView === 'archive') state.activeView = 'today';
       const main = document.getElementById('appMain'); if (!main) return;
       destroyCharts();
       if (state.activeView === 'today') main.innerHTML = renderToday();
@@ -3750,6 +4198,9 @@
       if (preset === 'nordic') return { c1: '#7dd3fc', c2: '#6366f1' };
       if (preset === 'espresso') return { c1: '#f5c451', c2: '#b45309' };
       if (preset === 'mono') return { c1: '#e2e8f0', c2: '#94a3b8' };
+      if (preset === 'oled') return { c1: '#f5c451', c2: '#a78bfa' };
+      if (preset === 'paper') return { c1: '#b45309', c2: '#0f766e' };
+      if (preset === 'biolab') return { c1: '#10b981', c2: '#06b6d4' };
       return { c1: prefs.primaryColor || '#f5c451', c2: prefs.secondaryColor || '#8b5cf6' };
     }
 
@@ -3759,6 +4210,10 @@
       root.style.setProperty('--card-radius', (p.cardRadius || 22) + 'px');
       root.style.setProperty('--font-scale', String(p.fontScale || 1));
       root.style.setProperty('--font-ar', `'${p.arabicFont || 'Cairo'}'`);
+      root.style.setProperty('--font-en', `'${p.englishFont || 'Space Grotesk'}'`);
+      if (p.colorPreset === 'oled') { root.setAttribute('data-surface', 'oled'); root.setAttribute('data-theme', 'dark'); }
+      else if (p.colorPreset === 'paper') { root.setAttribute('data-surface', 'paper'); root.setAttribute('data-theme', 'light'); }
+      else { root.removeAttribute('data-surface'); root.setAttribute('data-theme', state.theme || 'dark'); }
       const go = Math.max(0.45, Math.min(0.98, (p.glassOpacity != null ? p.glassOpacity : 82) / 100));
       root.style.setProperty('--bg-card', state.theme === 'light' ? `rgba(255, 255, 255, ${go})` : `rgba(20, 24, 40, ${go})`);
 
@@ -3789,7 +4244,7 @@
 
     function syncCustomizerUI() {
       const p = state.prefs || freshState().prefs;
-      ['per-page', 'gold', 'cyber', 'crimson', 'emerald', 'tokyo', 'nordic', 'espresso', 'mono', 'custom'].forEach(k => {
+      ['per-page', 'gold', 'cyber', 'crimson', 'emerald', 'tokyo', 'nordic', 'espresso', 'mono', 'oled', 'paper', 'biolab', 'custom'].forEach(k => {
         const b = document.getElementById('cp-' + k);
         if (!b) return;
         const active = (p.colorPreset || 'per-page') === k;
@@ -4114,10 +4569,591 @@
       await cloudPush(false);
     }
 
+    // =========================================================================
+    // MEGA UPGRADE ENGINE (#1-#25): CERTS, BIOINFORMATICS, LANG RESOURCES,
+    // QUICK 15-MIN, WEATHER, MILESTONES, WOW DELTA, SOUND MIXER, CUSTOMIZER
+    // =========================================================================
+    const VERIFIED_CERTS = [
+      { id: 'c_ms', cat: 'exam', title: 'Microsoft Applied Skills (Python / Azure AI / Data)', org: 'Microsoft Learn', free: 'مجاني 100% بامتحان عملي', url: 'https://learn.microsoft.com/en-us/credentials/browse/?credential_types=applied%20skills', note: 'امتحان تطبيقي مجاني على معمل حقيقي — قوي جداً في LinkedIn.' },
+      { id: 'c_hr_py', cat: 'exam', title: 'HackerRank Python & SQL Skills Certificates', org: 'HackerRank', free: 'مجاني 100% بامتحان كود', url: 'https://www.hackerrank.com/skills-verification', note: 'اختبار عملي موقوت بيثبت مستواك الفعلي في Python وSQL.' },
+      { id: 'c_cs50p', cat: 'uni', title: 'Harvard CS50P & CS50AI (Free Direct Certificate)', org: 'Harvard University', free: 'شهادة مجانية من هارفارد', url: 'https://cs50.harvard.edu/python/', note: 'أقوى أساس برمجة وAI مجاني — الشهادة المجانية مباشرة من هارفارد.' },
+      { id: 'c_mooc', cat: 'uni', title: 'Data Analysis with Python (MOOC.fi)', org: 'University of Helsinki', free: 'مجاني 100% بشهادة جامعية', url: 'https://courses.mooc.fi/org/uh-cs/courses/data-analysis-with-python-2024-2025', note: 'منهج أوروبي قوي جداً للـ Data Analysis وNumPy/Pandas/ML.' },
+      { id: 'c_sanger', cat: 'uni', title: 'Bioinformatics for Biologists (Wellcome Sanger)', org: 'FutureLearn / Sanger', free: 'شهادة PDF مجانية', url: 'https://www.futurelearn.com/courses/bioinformatics-for-biologists-analysing-and-interpreting-genomics-datasets', note: 'مفصّلة لتخصصك في Bioinformatics & Genomics.' },
+      { id: 'c_egypt', cat: 'uni', title: 'مبادرات مصر المجانية (DEPI / NTI / ITI Mahara-Tech)', org: 'MCIT Egypt', free: 'مجاني للمصريين بشهادة معتمدة', url: 'https://maharatech.gov.eg/', note: 'برامج عملية قوية للسوق المصري والتدريبات الصيفية.' }
+    ];
+
+    const BIO_RESOURCES = [
+      { title: 'Rosalind.info — Python Bioinformatics Problems', desc: 'مسائل برمجة جينات وDNA حقيقية بـ Python (أفضل طريقة تبني بها Portfolio للـ Bioinformatics).', url: 'https://rosalind.info/problems/locations/', tag: 'تطبيق عملي' },
+      { title: 'NCBI Tutorials & BLAST / GenBank Guides', desc: 'الأدلة الرسمية للتعامل مع قواعد البيانات الجينية العالمية.', url: 'https://www.ncbi.nlm.nih.gov/home/learn/', tag: 'مرجع رسمي' },
+      { title: 'Biostars — Bioinformatics Q&A Community', desc: 'مجتمع StackOverflow الخاص بالـ Bioinformatics وحل مشاكل الـ Pipelines.', url: 'https://www.biostars.org/', tag: 'مجتمع' },
+      { title: 'Biopython Official Tutorial & Cookbook', desc: 'المكتبة الأساسية لتحليل التسلسلات الجينية بـ Python.', url: 'https://biopython.org/DIST/docs/tutorial/Tutorial.html', tag: 'مكتبة Python' }
+    ];
+
+    const LANG_SKILL_RESOURCES = {
+      en: [
+        { skill: 'listening', title: 'BBC Learning English (6 Minute English)', desc: 'حلقات 6 دقائق ممتازة لـ B1/B2 مع نص مكتوب وكلمات جديدة.', url: 'https://www.bbc.co.uk/learningenglish/', mins: 10 },
+        { skill: 'listening', title: "Luke's English Podcast", desc: 'إنجليزي طبيعي وبريطاني واضح لتقوية الأذن على المحادثة الحقيقية.', url: 'https://teacherluke.co.uk/', mins: 20 },
+        { skill: 'speaking', title: "Rachel's English (Pronunciation & Shadowing)", desc: 'تدريب نطق ومخارج حروف أمريكي عملي للـ Shadowing.', url: 'https://rachelsenglish.com/', mins: 15 },
+        { skill: 'writing', title: 'Cambridge Write & Improve (Free AI Feedback)', desc: 'اكتب فقرة إنجليزي ويصححلك المستوى (A2/B1/B2) مجاناً فوراً.', url: 'https://writeandimprove.com/', mins: 15 },
+        { skill: 'grammar', title: 'British Council LearnEnglish Grammar', desc: 'تمارين قواعد تفاعلية مقسمة من A1 لـ B2.', url: 'https://learnenglish.britishcouncil.org/grammar', mins: 10 }
+      ],
+      de: [
+        { skill: 'grammar', title: 'Nicos Weg — Deutsche Welle (A1 → B1)', desc: 'أقوى كورس ألماني مجاني بالكامل بفيديوهات وتمارين تفاعلية.', url: 'https://learngerman.dw.com/en/nicos-weg/c-36519789', mins: 15 },
+        { skill: 'listening', title: 'Easy German (Street Interviews)', desc: 'ألماني حقيقي من الشارع في برلين بترجمة ألماني وإنجليزي.', url: 'https://www.youtube.com/@EasyGerman', mins: 10 },
+        { skill: 'listening', title: 'DW Langsam Gesprochene Nachrichten', desc: 'أخبار يومية بألماني بطيء وواضح ممتازة لـ B1/B2.', url: 'https://learngerman.dw.com/de/langsam-gesprochene-nachrichten/s-60040332', mins: 10 },
+        { skill: 'speaking', title: 'Goethe-Institut Free Practice Exams (A1–B2)', desc: 'نماذج امتحانات جوته الرسمية مجاناً للتدريب على المحادثة والاستماع.', url: 'https://www.goethe.de/en/spr/kup/prf/prf.html', mins: 15 },
+        { skill: 'writing', title: 'VHS Lernportal (German B1/B2 Free Course)', desc: 'بوابة التعليم الألماني الرسمية بتمارين كتابة وقواعد مجانية.', url: 'https://www.vhs-lernportal.de/', mins: 15 }
+      ]
+    };
+
+    function cycleCertStatus(id) {
+      if (!state.certStatus) state.certStatus = {};
+      const order = ['todo', 'doing', 'linkedin'];
+      const cur = state.certStatus[id] || 'todo';
+      state.certStatus[id] = order[(order.indexOf(cur) + 1) % order.length];
+      saveState(); playSoftChime(528, 704); renderAll();
+    }
+
+    function renderCertsAndBioHub() {
+      const cs = state.certStatus || {};
+      const stLabel = { todo: 'لم أبدأ', doing: 'شغال عليها', linkedin: 'على LinkedIn ✓' };
+      const stStyle = {
+        todo: 'background: var(--bg-input); border-color: var(--border-subtle); color: var(--text-secondary);',
+        doing: 'background: rgba(245,196,81,0.16); border-color: #f5c451; color: #fde68a;',
+        linkedin: 'background: rgba(16,185,129,0.18); border-color: #10b981; color: #6ee7b7;'
+      };
+      return `
+        <section class="studio-panel p-6 space-y-5">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 class="text-lg font-black flex items-center gap-2"><i data-lucide="award" class="w-5 h-5 text-amber-400"></i><span>خريطة الشهادات المجانية الموثقة (CV & LinkedIn)</span></h2>
+              <p class="text-xs mt-1" style="color: var(--text-secondary);">فصل واضح بين شهادات الامتحانات العملية والكورسات الجامعية/الوطنية القوية — اضغط على الحالة لتحديثها.</p>
+            </div>
+            <button onclick="openQuick15Modal()" class="btn-accent px-3.5 py-2 rounded-xl text-xs flex items-center gap-1.5"><i data-lucide="zap" class="w-3.5 h-3.5"></i><span>عندي 15 دقيقة دلوقتي</span></button>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+            ${VERIFIED_CERTS.map(c => {
+              const s = cs[c.id] || 'todo';
+              return `
+                <div class="p-4 rounded-2xl border flex flex-col justify-between gap-3" style="background: var(--bg-elev); border-color: var(--border-subtle);">
+                  <div>
+                    <div class="flex items-center justify-between gap-2 flex-wrap">
+                      <span class="text-[10px] font-bold px-2 py-0.5 rounded-md ${c.cat === 'exam' ? 'bg-teal-500/18 text-teal-300' : 'bg-violet-500/18 text-violet-300'}">${c.cat === 'exam' ? 'امتحان عملي' : 'برنامج جامعي / وطني'}</span>
+                      <span class="text-[10px] font-bold text-emerald-400">${esc(c.free)}</span>
+                    </div>
+                    <a href="${c.url}" target="_blank" rel="noopener" class="block font-bold text-sm mt-2 hover:underline">${esc(c.title)} ↗</a>
+                    <div class="text-[11px] mt-1" style="color: var(--text-muted);">${esc(c.org)} — ${esc(c.note)}</div>
+                  </div>
+                  <div class="flex items-center justify-between pt-2 border-t" style="border-color: var(--border-subtle);">
+                    <a href="${c.url}" target="_blank" rel="noopener" class="text-[11px] font-bold text-teal-400 hover:underline">فتح الرابط الرسمي</a>
+                    <button onclick="cycleCertStatus('${c.id}')" class="px-3 py-1 rounded-lg text-[11px] font-bold border transition" style="${stStyle[s]}">${stLabel[s]}</button>
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </section>
+
+        <section class="studio-panel p-6 space-y-4">
+          <div>
+            <h2 class="text-lg font-black flex items-center gap-2"><i data-lucide="dna" class="w-5 h-5 text-emerald-400"></i><span>مسار مصادر الـ Bioinformatics العملية</span></h2>
+            <p class="text-xs mt-1" style="color: var(--text-secondary);">أقوى المنصات العملية المجانية للتدريب على تحليل الجينات والـ Python للـ Bioinformatics.</p>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+            ${BIO_RESOURCES.map(b => `
+              <a href="${b.url}" target="_blank" rel="noopener" class="p-4 rounded-2xl border block hover:border-emerald-400/60 transition" style="background: var(--bg-elev); border-color: var(--border-subtle);">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="font-bold text-sm">${esc(b.title)}</span>
+                  <span class="text-[10px] font-bold px-2 py-0.5 rounded-md bg-emerald-500/15 text-emerald-300 shrink-0">${esc(b.tag)}</span>
+                </div>
+                <p class="text-xs mt-1.5 leading-relaxed" style="color: var(--text-muted);">${esc(b.desc)}</p>
+              </a>
+            `).join('')}
+          </div>
+        </section>
+      `;
+    }
+
+    function setLangResSkill(sk) { state.langResSkill = sk; saveState(); renderAll(); }
+    function renderLangSkillResources(lang) {
+      const sk = state.langResSkill || 'all';
+      const all = LANG_SKILL_RESOURCES[lang] || [];
+      const list = sk === 'all' ? all : all.filter(x => x.skill === sk);
+      const filters = [
+        { id: 'all', l: 'الكل' }, { id: 'listening', l: 'استماع' },
+        { id: 'speaking', l: 'محادثة' }, { id: 'grammar', l: 'قواعد' }, { id: 'writing', l: 'كتابة' }
+      ];
+      return `
+        <section class="studio-panel p-6 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 class="text-lg font-black flex items-center gap-2"><i data-lucide="library" class="w-5 h-5 ${lang === 'en' ? 'text-sky-400' : 'text-orange-400'}"></i><span>مكتبة مصادر ${lang === 'en' ? 'English' : 'Deutsch'} المجانية حسب المهارة</span></h2>
+              <p class="text-xs mt-0.5" style="color: var(--text-muted);">مصادر مجانية مختارة بعناية — اضغط على أي مهارة للتصفية.</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-1.5">
+              ${filters.map(f => `<button onclick="setLangResSkill('${f.id}')" class="px-3 py-1.5 rounded-xl text-xs font-bold border transition" style="background:${sk===f.id?'var(--accent-soft)':'var(--bg-elev)'}; border-color:${sk===f.id?'var(--accent)':'var(--border-subtle)'}; color:${sk===f.id?'var(--accent)':'var(--text-secondary)'};">${f.l}</button>`).join('')}
+              <button onclick="openQuick15Modal()" class="btn-accent px-3 py-1.5 rounded-xl text-xs flex items-center gap-1"><i data-lucide="zap" class="w-3.5 h-3.5"></i><span>15 دقيقة</span></button>
+            </div>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+            ${list.map(r => `
+              <a href="${r.url}" target="_blank" rel="noopener" class="p-4 rounded-2xl border block hover:border-sky-400/50 transition" style="background: var(--bg-elev); border-color: var(--border-subtle);">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="font-bold text-sm">${esc(r.title)} ↗</span>
+                  <span class="font-en text-[10px] font-bold px-2 py-0.5 rounded-md bg-white/10" style="color: var(--accent);">~${r.mins}m</span>
+                </div>
+                <p class="text-xs mt-1.5" style="color: var(--text-muted);">${esc(r.desc)}</p>
+              </a>
+            `).join('')}
+          </div>
+        </section>
+      `;
+    }
+
+    // #7 Smart 15-Minute Quick-Pick Modal
+    function getQuick15Pool() {
+      const pool = [
+        { title: 'حل مسألة واحدة على Rosalind (Bioinformatics Python)', habitId: 'python', url: 'https://rosalind.info/problems/locations/', mins: 15, tag: 'Bioinformatics' },
+        { title: 'حل تمرين SQL سريع على HackerRank', habitId: 'python', url: 'https://www.hackerrank.com/domains/sql', mins: 15, tag: 'SQL' },
+        { title: 'حلقة 6 Minute English + كتابة 3 كلمات في بنك الكلمات', habitId: 'english', url: 'https://www.bbc.co.uk/learningenglish/', mins: 15, tag: 'English' },
+        { title: 'درس قصير من Nicos Weg (Deutsche Welle)', habitId: 'german', url: 'https://learngerman.dw.com/en/nicos-weg/c-36519789', mins: 15, tag: 'Deutsch' },
+        { title: 'فيديو قصير من Easy German + ترديد 5 جمل بصوت عالي', habitId: 'german', url: 'https://www.youtube.com/@EasyGerman', mins: 15, tag: 'Deutsch' },
+        { title: 'كتابة فقرة إنجليزي قصيرة وتصحيحها على Cambridge Write & Improve', habitId: 'english', url: 'https://writeandimprove.com/', mins: 15, tag: 'English' },
+        { title: 'قراءة 10 صفحات مركزة من كتاب الشهر بدون موبايل', habitId: 'reading', url: '', mins: 15, tag: 'قراءة' }
+      ];
+      return pool;
+    }
+    let lastQuickIdx = -1;
+    function openQuick15Modal() {
+      const pool = getQuick15Pool();
+      let idx = Math.floor(Math.random() * pool.length);
+      if (idx === lastQuickIdx) idx = (idx + 1) % pool.length;
+      lastQuickIdx = idx;
+      const pick = pool[idx];
+      openModal(`
+        <div class="space-y-4">
+          <div class="flex items-center justify-between">
+            <span class="px-2.5 py-1 rounded-full text-xs font-bold" style="background: var(--accent-soft); color: var(--accent);">⚡ جلسة سريعة • ${pick.mins} دقيقة</span>
+            <button onclick="closeModal()" class="btn-ghost p-2 rounded-xl"><i data-lucide="x" class="w-4 h-4"></i></button>
+          </div>
+          <h3 class="text-xl font-black leading-snug">${esc(pick.title)}</h3>
+          <p class="text-xs" style="color: var(--text-secondary);">ابدأ دلوقتي من غير تفكير — 15 دقيقة مركزة أحسن من ساعة تأجيل.</p>
+          <div class="flex flex-wrap items-center gap-2 pt-2">
+            <button onclick="closeModal(); openFocusMode('${pick.habitId}', 15);" class="btn-gold px-4 py-2.5 rounded-xl text-xs flex items-center gap-1.5"><i data-lucide="play" class="w-4 h-4"></i><span>ابدأ مؤقت 15 دقيقة فوراً</span></button>
+            ${pick.url ? `<a href="${pick.url}" target="_blank" rel="noopener" class="btn-accent px-4 py-2.5 rounded-xl text-xs flex items-center gap-1.5">فتح المصدر ↗</a>` : ''}
+            <button onclick="openQuick15Modal()" class="btn-ghost px-4 py-2.5 rounded-xl text-xs flex items-center gap-1.5"><i data-lucide="shuffle" class="w-3.5 h-3.5"></i><span>اقترح حاجة تانية</span></button>
+          </div>
+        </div>
+      `);
+    }
+
+    // #14 Week-over-Week Delta Helper
+    function getWeekOverWeekDelta() {
+      const countWindow = (offsetStart, offsetEnd) => {
+        let checks = 0, focus = 0;
+        const keys = new Set();
+        for (let i = offsetStart; i < offsetEnd; i++) {
+          const d = new Date(cairoNow().getTime() - i * 86400000);
+          const dk = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+          keys.add(dk);
+          if (state.logs[dk] && state.logs[dk].habits) checks += Object.keys(state.logs[dk].habits).length;
+        }
+        (state.focusSessions || []).forEach(s => { if (keys.has(s.date)) focus += (s.minutes || 0); });
+        return { checks, focus };
+      };
+      const cur = countWindow(0, 7), prev = countWindow(7, 14);
+      const calc = (c, p) => p === 0 ? null : Math.round(((c - p) / p) * 100);
+      return { checksPct: calc(cur.checks, prev.checks), focusPct: calc(cur.focus, prev.focus) };
+    }
+
+    // #10 Minimal Milestone Badges (Non-RPG)
+    function renderMilestoneBadges() {
+      const totalFocusHrs = Math.floor((state.focusSessions || []).reduce((a, s) => a + (s.minutes || 0), 0) / 60);
+      const totalVocab = ((state.vocab && state.vocab.en) ? state.vocab.en.length : 0) + ((state.vocab && state.vocab.de) ? state.vocab.de.length : 0);
+      const bestSt = bestStreakOverall();
+      const anyPerfect = Object.values(state.logs || {}).some(d => d && d.habits && Object.keys(d.habits).length >= state.habits.length && state.habits.length > 0);
+      const linkedCerts = Object.values(state.certStatus || {}).filter(v => v === 'linkedin').length;
+      const rmDoneCount = Object.keys(state.roadmapDone || {}).length;
+      const badges = [
+        { icon: 'flame', title: '7 أيام متواصلة', sub: `${bestSt}/7 يوم Streak`, unlocked: bestSt >= 7, color: '#f59e0b' },
+        { icon: 'clock', title: '10 ساعات تركيز', sub: `${totalFocusHrs}/10 ساعات`, unlocked: totalFocusHrs >= 10, color: '#a855f7' },
+        { icon: 'book-open', title: '50 كلمة محفوظة', sub: `${totalVocab}/50 كلمة`, unlocked: totalVocab >= 50, color: '#38bdf8' },
+        { icon: 'check-circle-2', title: 'يوم مكتمل 100%', sub: anyPerfect ? 'اتحقق ✓' : 'أكمل كل عادات يوم', unlocked: anyPerfect, color: '#10b981' },
+        { icon: 'cpu', title: '10 خطوات Data/AI', sub: `${rmDoneCount}/10 مهام`, unlocked: rmDoneCount >= 10, color: '#2dd4bf' },
+        { icon: 'award', title: 'أول شهادة LinkedIn', sub: `${linkedCerts}/1 شهادة`, unlocked: linkedCerts >= 1, color: '#f472b6' }
+      ];
+      return `
+        <section class="studio-panel p-6 space-y-4">
+          <div class="flex items-center justify-between">
+            <h2 class="text-lg font-extrabold flex items-center gap-2"><i data-lucide="shield-check" class="w-5 h-5 text-amber-400"></i><span>شارات الإنجاز الحقيقية (Milestones)</span></h2>
+            <span class="font-en text-xs font-bold px-2.5 py-1 rounded-full" style="background: var(--accent-soft); color: var(--accent);">${badges.filter(b=>b.unlocked).length}/${badges.length}</span>
+          </div>
+          <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+            ${badges.map(b => `
+              <div class="p-3.5 rounded-2xl border text-center transition" style="background: ${b.unlocked ? b.color + '18' : 'var(--bg-elev)'}; border-color: ${b.unlocked ? b.color : 'var(--border-subtle)'}; opacity: ${b.unlocked ? '1' : '0.52'};">
+                <div class="w-10 h-10 mx-auto rounded-xl flex items-center justify-center mb-2" style="background: ${b.unlocked ? b.color + '28' : 'var(--bg-input)'}; color: ${b.unlocked ? b.color : 'var(--text-muted)'};">
+                  <i data-lucide="${b.icon}" class="w-5 h-5"></i>
+                </div>
+                <div class="text-xs font-extrabold">${b.title}</div>
+                <div class="text-[10px] mt-0.5 font-en" style="color: var(--text-muted);">${b.sub}</div>
+              </div>
+            `).join('')}
+          </div>
+        </section>
+      `;
+    }
+
+    // #8 Live Weather Pill for Belqas, Mansoura (Open-Meteo Free API)
+    async function loadBelqasWeather() {
+      const pill = document.getElementById('weatherPill');
+      if (!pill) return;
+      const cacheKey = 'the_grind_weather_belqas_v1';
+      try {
+        const cached = JSON.parse(localStorage.getItem(cacheKey) || 'null');
+        if (cached && Date.now() - cached.ts < 30 * 60 * 1000) {
+          pill.textContent = cached.label; pill.classList.remove('hidden'); return;
+        }
+        const res = await fetch('https://api.open-meteo.com/v1/forecast?latitude=31.2156&longitude=31.3580&current_weather=true');
+        if (!res.ok) return;
+        const data = await res.json();
+        const cw = data && data.current_weather;
+        if (!cw) return;
+        const code = cw.weathercode;
+        const icon = code === 0 ? '☀️' : code <= 3 ? '⛅' : code < 60 ? '🌫️' : '🌧️';
+        const label = `${icon} ${Math.round(cw.temperature)}°C`;
+        localStorage.setItem(cacheKey, JSON.stringify({ ts: Date.now(), label }));
+        pill.textContent = label; pill.classList.remove('hidden');
+      } catch (e) { /* offline gracefully */ }
+    }
+
+    // #11 Multi-Track Ambient Sound Mixer (Pure Web Audio API)
+    const soundMixer = { ctx: null, tracks: {} };
+    function ensureMixerCtx() {
+      if (!soundMixer.ctx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return null;
+        soundMixer.ctx = new AC();
+      }
+      if (soundMixer.ctx.state === 'suspended') soundMixer.ctx.resume();
+      return soundMixer.ctx;
+    }
+    function createNoiseTrack(ctx, kind) {
+      const bufSize = ctx.sampleRate * 2;
+      const buf = ctx.createBuffer(1, bufSize, ctx.sampleRate);
+      const data = buf.getChannelData(0);
+      let last = 0;
+      for (let i = 0; i < bufSize; i++) {
+        const w = Math.random() * 2 - 1;
+        if (kind === 'brown' || kind === 'ocean') { last = (last + 0.02 * w) / 1.02; data[i] = last * 3.2; }
+        else if (kind === 'fire') { data[i] = (Math.random() > 0.996 ? (Math.random()*2-1)*0.9 : w * 0.12); }
+        else { data[i] = w * 0.45; }
+      }
+      const src = ctx.createBufferSource(); src.buffer = buf; src.loop = true;
+      const filter = ctx.createBiquadFilter();
+      if (kind === 'rain') { filter.type = 'bandpass'; filter.frequency.value = 1100; filter.Q.value = 0.7; }
+      else if (kind === 'fire') { filter.type = 'lowpass'; filter.frequency.value = 900; }
+      else if (kind === 'ocean') { filter.type = 'lowpass'; filter.frequency.value = 420; }
+      else { filter.type = 'lowpass'; filter.frequency.value = 260; }
+      const gain = ctx.createGain(); gain.gain.value = 0;
+      src.connect(filter); filter.connect(gain); gain.connect(ctx.destination);
+      if (kind === 'ocean') {
+        const lfo = ctx.createOscillator(), lfoGain = ctx.createGain();
+        lfo.frequency.value = 0.14; lfoGain.gain.value = 160;
+        lfo.connect(lfoGain); lfoGain.connect(filter.frequency); lfo.start();
+      }
+      src.start();
+      return { src, gain };
+    }
+    function setMixerChannel(kind, val) {
+      const v = parseFloat(val) || 0;
+      const lbl = document.getElementById('mixVal-' + kind);
+      if (lbl) lbl.textContent = Math.round(v * 100) + '%';
+      if (v <= 0.001) {
+        if (soundMixer.tracks[kind]) { soundMixer.tracks[kind].gain.gain.setTargetAtTime(0, soundMixer.ctx.currentTime, 0.1); }
+        return;
+      }
+      const ctx = ensureMixerCtx(); if (!ctx) return;
+      if (!soundMixer.tracks[kind]) soundMixer.tracks[kind] = createNoiseTrack(ctx, kind);
+      soundMixer.tracks[kind].gain.gain.setTargetAtTime(v * 0.35, ctx.currentTime, 0.12);
+    }
+
+    // #4, #18, #19 Customizer Setters
+    function setBgMode(m) {
+      state.prefs.bgMode = m; saveState(); applyCustomPrefs();
+    }
+    function setEnglishFont(f) {
+      state.prefs.englishFont = f; saveState(); applyCustomPrefs();
+    }
+    function setHeroCover(c) {
+      state.prefs.heroCover = c; saveState(); applyCustomPrefs(); renderAll();
+    }
+    function uploadHeroCover(input) {
+      const file = input.files && input.files[0]; if (!file) return;
+      const reader = new FileReader();
+      reader.onload = e => {
+        state.prefs.heroCover = 'custom';
+        state.prefs.heroCoverCustom = e.target.result;
+        saveState(); applyCustomPrefs(); renderAll();
+        toast('تم تحديث غلاف الهيرو بنجاح ✓', 'ok');
+      };
+      reader.readAsDataURL(file);
+    }
+    function getHeroCoverUrl() {
+      const p = state.prefs || {};
+      if (!p.heroCover || p.heroCover === 'none') return '';
+      if (p.heroCover === 'custom') return p.heroCoverCustom || '';
+      const map = { berlin: 'v_berlin', desk: 'v_desk', gym: 'v_gym' };
+      const vid = map[p.heroCover];
+      if (!vid) return '';
+      if (state.customVisionImgs && state.customVisionImgs[vid]) return state.customVisionImgs[vid];
+      const item = (typeof VISION_DEFAULTS !== 'undefined') ? VISION_DEFAULTS.find(x => x.id === vid) : null;
+      return item ? item.img : '';
+    }
+
+    // Extend syncCustomizerUI to highlight new controls
+    const _origSyncCust = syncCustomizerUI;
+    syncCustomizerUI = function() {
+      _origSyncCust();
+      const p = state.prefs || freshState().prefs;
+      ['mesh', 'dots', 'stars'].forEach(k => {
+        const b = document.getElementById('bgm-' + k); if (!b) return;
+        const a = (p.bgMode || 'mesh') === k;
+        b.style.background = a ? 'var(--accent-soft)' : 'var(--bg-elev)';
+        b.style.borderColor = a ? 'var(--accent)' : 'var(--border-subtle)';
+        b.style.color = a ? 'var(--accent)' : 'var(--text-primary)';
+      });
+      [{ id: 'ef-Space', v: 'Space Grotesk' }, { id: 'ef-JetBrains', v: 'JetBrains Mono' }, { id: 'ef-Outfit', v: 'Outfit' }].forEach(x => {
+        const b = document.getElementById(x.id); if (!b) return;
+        const a = (p.englishFont || 'Space Grotesk') === x.v;
+        b.style.background = a ? 'var(--accent-soft)' : 'var(--bg-elev)';
+        b.style.borderColor = a ? 'var(--accent)' : 'var(--border-subtle)';
+        b.style.color = a ? 'var(--accent)' : 'var(--text-primary)';
+      });
+      ['none', 'berlin', 'desk', 'gym'].forEach(k => {
+        const b = document.getElementById('hc-' + k); if (!b) return;
+        const a = (p.heroCover || 'none') === k;
+        b.style.background = a ? 'var(--accent-soft)' : 'var(--bg-elev)';
+        b.style.borderColor = a ? 'var(--accent)' : 'var(--border-subtle)';
+        b.style.color = a ? 'var(--accent)' : 'var(--text-primary)';
+      });
+      const tc = document.getElementById('togCircadian');
+      if (tc) tc.checked = p.circadianGlow !== false;
+    };
+
+    function openSyncToolsModal() {
+      const c = getCloudCfg();
+      openModal(`
+        <div class="space-y-4">
+          <div class="flex items-center justify-between border-b pb-3" style="border-color: var(--border-subtle);">
+            <h3 class="text-base font-black flex items-center gap-2"><i data-lucide="cloud" class="w-5 h-5 text-sky-400"></i><span>المزامنة والنسخ الاحتياطي وتذكيرات الآيفون</span></h3>
+            <button onclick="closeModal()" class="btn-ghost p-2 rounded-xl"><i data-lucide="x" class="w-4 h-4"></i></button>
+          </div>
+          <div class="p-3.5 rounded-xl border flex flex-wrap items-center justify-between gap-2" style="background: var(--bg-elev); border-color: var(--border-subtle);">
+            <div>
+              <div class="text-xs font-bold">تذكيرات يومية لتقويم الآيفون (.ics)</div>
+              <div class="text-[11px]" style="color: var(--text-muted);">يضيف كل عاداتك بتكرار يومي وتنبيه قبلها بـ 10 دقايق.</div>
+            </div>
+            <button onclick="exportHabitsICS()" class="btn-accent px-3.5 py-2 rounded-xl text-xs">تحميل (.ics)</button>
+          </div>
+          <div class="p-3.5 rounded-xl border space-y-2" style="background: var(--bg-elev); border-color: var(--border-subtle);">
+            <div class="text-xs font-bold">نقل فوري بين اللابتوب والآيفون (بكود سريع)</div>
+            <div class="flex flex-wrap gap-2">
+              <button onclick="copySyncCode()" class="btn-ghost px-3 py-2 rounded-xl text-xs">نسخ كود بياناتي</button>
+              <input id="quickSyncInput" type="text" placeholder="الصق الكود هنا..." class="studio-input flex-1 min-w-[140px] px-3 py-2 text-xs font-en" />
+              <button onclick="applySyncCode()" class="btn-accent px-3 py-2 rounded-xl text-xs">تطبيق</button>
+            </div>
+          </div>
+          <div class="p-3.5 rounded-xl border space-y-2" style="background: var(--bg-elev); border-color: var(--border-subtle);">
+            <div class="flex items-center justify-between">
+              <div class="text-xs font-bold">مزامنة سحابية تلقائية (Supabase)</div>
+              ${c.enabled ? '<span class="text-[10px] font-bold text-emerald-400">مفعّلة ✓</span>' : ''}
+            </div>
+            <button onclick="copySupabaseSQL()" class="btn-ghost px-3 py-1.5 rounded-lg text-[11px]">نسخ كود SQL لإنشاء الجدول</button>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              <input id="cloudUrl" type="url" value="${esc(c.url || '')}" placeholder="https://xxxx.supabase.co" class="studio-input px-3 py-2 text-xs font-en" />
+              <input id="cloudKey" type="password" value="${esc(c.key || '')}" placeholder="Supabase Anon Key" class="studio-input px-3 py-2 text-xs font-en" />
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <input id="cloudSyncId" type="text" value="${esc(c.syncId || 'yousef-main')}" placeholder="Sync ID" class="studio-input px-3 py-2 text-xs font-en flex-1" />
+              <button onclick="saveCloudSettings(true)" class="btn-accent px-3 py-2 rounded-xl text-xs">حفظ وتفعيل</button>
+              ${c.enabled ? '<button onclick="cloudSyncNow()" class="btn-ghost px-3 py-2 rounded-xl text-xs">مزامنة الآن</button><button onclick="saveCloudSettings(false)" class="btn-ghost px-3 py-2 rounded-xl text-xs text-rose-400">إيقاف</button>' : ''}
+            </div>
+          </div>
+          <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t" style="border-color: var(--border-subtle);">
+            <span class="text-[11px]" style="color: var(--text-muted);">نسخة احتياطية JSON</span>
+            <div class="flex items-center gap-2">
+              <button onclick="exportBackup()" class="btn-ghost px-3 py-1.5 rounded-xl text-xs">تصدير JSON</button>
+              <label class="btn-ghost px-3 py-1.5 rounded-xl text-xs cursor-pointer">استيراد JSON<input type="file" accept="application/json" class="hidden" onchange="importBackup(this)" /></label>
+            </div>
+          </div>
+        </div>
+      `);
+    }
+
+    // =========================================================================
+    // ROUND 2 UPGRADES: FOCUS CLOCK STYLES, FINISH SOUNDS, FULLSCREEN,
+    // YOUTUBE LO-FI PLAYER, CUSTOM FOCUS BG, CONTRAST DEPTH
+    // =========================================================================
+    function setFocusClockStyle(style) {
+      if (!state.prefs) state.prefs = freshState().prefs;
+      state.prefs.focusClockStyle = style;
+      saveState();
+      const map = { ring: 'focusStyleRing', flip: 'focusStyleFlip', minimal: 'focusStyleMinimal', pulse: 'focusStylePulse' };
+      Object.entries(map).forEach(([k, id]) => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        const active = k === style;
+        el.classList.toggle('hidden', !active);
+        el.classList.toggle('flex', active);
+        const btn = document.getElementById('fcs-' + k);
+        if (btn) {
+          btn.style.background = active ? 'rgba(245,196,81,0.28)' : 'transparent';
+          btn.style.color = active ? '#fde68a' : 'rgba(255,255,255,0.72)';
+        }
+      });
+      updateFocusClockUI();
+    }
+
+    function setFocusFinishSound(s) {
+      if (!state.prefs) state.prefs = freshState().prefs;
+      state.prefs.focusFinishSound = s;
+      saveState();
+      playFinishSound();
+    }
+
+    function playFinishSound() {
+      const s = (state.prefs && state.prefs.focusFinishSound) || 'bowl';
+      try {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return;
+        if (!chimeCtx) chimeCtx = new AC();
+        if (chimeCtx.state === 'suspended') chimeCtx.resume();
+        const now = chimeCtx.currentTime;
+        if (s === 'bowl') {
+          [220, 440, 659.25].forEach((f, idx) => {
+            const osc = chimeCtx.createOscillator(), g = chimeCtx.createGain();
+            osc.type = 'sine'; osc.frequency.setValueAtTime(f, now);
+            g.gain.setValueAtTime(0.001, now);
+            g.gain.exponentialRampToValueAtTime(idx === 0 ? 0.14 : 0.05, now + 0.08);
+            g.gain.exponentialRampToValueAtTime(0.0001, now + 2.4);
+            osc.connect(g); g.connect(chimeCtx.destination);
+            osc.start(now); osc.stop(now + 2.5);
+          });
+        } else if (s === 'pulse') {
+          [330, 392].forEach((f, idx) => {
+            const osc = chimeCtx.createOscillator(), g = chimeCtx.createGain();
+            osc.type = 'triangle'; osc.frequency.setValueAtTime(f, now + idx * 0.25);
+            g.gain.setValueAtTime(0.001, now + idx * 0.25);
+            g.gain.exponentialRampToValueAtTime(0.09, now + idx * 0.25 + 0.05);
+            g.gain.exponentialRampToValueAtTime(0.0001, now + idx * 0.25 + 0.65);
+            osc.connect(g); g.connect(chimeCtx.destination);
+            osc.start(now + idx * 0.25); osc.stop(now + idx * 0.25 + 0.7);
+          });
+        } else {
+          playSoftChime(528, 792);
+        }
+      } catch (e) {}
+    }
+
+    function toggleTrueFullscreen() {
+      const el = document.getElementById('focusOverlay') || document.documentElement;
+      if (!document.fullscreenElement && !document.webkitFullscreenElement) {
+        if (el.requestFullscreen) el.requestFullscreen().catch(() => {});
+        else if (el.webkitRequestFullscreen) el.webkitRequestFullscreen();
+      } else {
+        if (document.exitFullscreen) document.exitFullscreen().catch(() => {});
+        else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
+      }
+    }
+
+    function uploadFocusBg(input) {
+      const file = input.files && input.files[0]; if (!file) return;
+      const reader = new FileReader();
+      reader.onload = e => {
+        if (!state.prefs) state.prefs = freshState().prefs;
+        state.prefs.focusCustomBg = e.target.result;
+        saveState();
+        setFocusTheme('custom');
+        toast('تم تطبيق خلفية التركيز الخاصة بك ✓', 'ok');
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function extractYouTubeId(raw) {
+      if (!raw) return '';
+      const m = raw.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|embed\/|live\/|shorts\/))([a-zA-Z0-9_-]{11})/);
+      if (m) return m[1];
+      if (/^[a-zA-Z0-9_-]{11}$/.test(raw.trim())) return raw.trim();
+      return '';
+    }
+    function loadFocusYouTube() {
+      const raw = (document.getElementById('ytFocusUrl')?.value || '').trim();
+      const vid = extractYouTubeId(raw);
+      if (!vid) { toast('الصق رابط يوتيوب صحيح الأول.', 'warn'); return; }
+      const box = document.getElementById('ytFocusContainer'), clr = document.getElementById('ytClearBtn');
+      if (box) {
+        const originParam = (location.protocol === 'http:' || location.protocol === 'https:') ? `&origin=${encodeURIComponent(location.origin)}` : '';
+        box.innerHTML = `
+          <div class="space-y-1.5">
+            <iframe class="w-full h-44 sm:h-48 rounded-xl border border-white/15 bg-black"
+              src="https://www.youtube-nocookie.com/embed/${vid}?rel=0&modestbranding=1${originParam}"
+              title="YouTube Focus Player"
+              referrerpolicy="strict-origin-when-cross-origin"
+              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+              allowfullscreen></iframe>
+            <div class="flex items-center justify-between text-[11px] text-white/60 px-1">
+              <span>لو الفيديو مانع التضمين من صاحبه أو فاتح الملف محلياً، تقدر تفتحه مباشرة:</span>
+              <a href="https://www.youtube.com/watch?v=${vid}" target="_blank" rel="noopener" class="text-amber-300 hover:underline font-bold">فتح على YouTube ↗</a>
+            </div>
+          </div>`;
+        box.classList.remove('hidden');
+      }
+      if (clr) clr.classList.remove('hidden');
+      toast('تم تشغيل الصوت المدمج داخل جلسة التركيز ✓', 'ok');
+    }
+    function clearFocusYouTube() {
+      const box = document.getElementById('ytFocusContainer'), clr = document.getElementById('ytClearBtn');
+      if (box) { box.innerHTML = ''; box.classList.add('hidden'); }
+      if (clr) clr.classList.add('hidden');
+    }
+
+    function setContrastDepth(v) {
+      if (!state.prefs) state.prefs = freshState().prefs;
+      state.prefs.contrastDepth = Number(v) || 100;
+      saveState(); applyCustomPrefs();
+    }
+
+    // Hook openFocusMode & applyCustomPrefs & syncCustomizerUI cleanly
+    const _origOpenFocus = openFocusMode;
+    openFocusMode = function(habitId, mins) {
+      _origOpenFocus(habitId, mins);
+      setFocusClockStyle((state.prefs && state.prefs.focusClockStyle) || 'ring');
+      const sel = document.getElementById('focusFinishSoundSel');
+      if (sel) sel.value = (state.prefs && state.prefs.focusFinishSound) || 'bowl';
+    };
+
+    const _origApplyR2 = applyCustomPrefs;
+    applyCustomPrefs = function() {
+      _origApplyR2();
+      const p = state.prefs || freshState().prefs;
+      const cd = p.contrastDepth != null ? p.contrastDepth : 100;
+      document.documentElement.style.filter = cd === 100 ? '' : `contrast(${cd}%)`;
+      const cs = document.getElementById('contrastSlider'), cl = document.getElementById('contrastValLabel');
+      if (cs) cs.value = cd; if (cl) cl.textContent = cd + '%';
+      ['crystal', 'soft', 'mechanical', 'mute'].forEach(k => {
+        const b = document.getElementById('us-' + k); if (!b) return;
+        const a = (p.uiSound || 'crystal') === k;
+        b.style.background = a ? 'var(--accent-soft)' : 'var(--bg-elev)';
+        b.style.borderColor = a ? 'var(--accent)' : 'var(--border-subtle)';
+        b.style.color = a ? 'var(--accent)' : 'var(--text-primary)';
+      });
+    };
+
     loadState();
     applyCustomPrefs();
     initAmbientBackground();
     renderAll();
+    loadBelqasWeather();
     if (getCloudCfg().enabled) cloudPull(true);
   </script>
 </body>
