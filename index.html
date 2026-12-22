@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="dark" data-page="today">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="The Grind" />
+  <meta name="theme-color" content="#07080f" />
+  <title>The Grind — Modern Dark Studio Life OS</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&family=Tajawal:wght@400;500;700;800;900&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body class="antialiased">
+  <!-- Vivid Dynamic Motion Graphics Background -->
+  <canvas id="ambientCanvas"></canvas>
+  <div id="filmGrain" aria-hidden="true"></div>
+
+  <div class="relative z-10 min-h-screen flex flex-col">
+    <!-- Top Sticky Studio Header -->
+    <header class="sticky top-0 z-40 border-b" style="background: var(--bg-elev); border-color: var(--border-subtle); backdrop-filter: blur(22px);">
+      <div class="max-w-[1680px] mx-auto px-4 lg:px-8 h-16 flex items-center justify-between gap-3">
+        <!-- Brand -->
+        <div class="flex items-center gap-3 shrink-0">
+          <div class="w-9 h-9 rounded-xl flex items-center justify-center border shadow-lg" style="background: linear-gradient(135deg, var(--accent-soft), var(--accent-2-soft)); border-color: var(--border-strong);">
+            <i data-lucide="compass" class="w-5 h-5" style="color: var(--accent);"></i>
+          </div>
+          <div class="leading-tight">
+            <div class="font-en font-bold tracking-wider text-sm sm:text-base" style="color: var(--accent);">THE GRIND</div>
+            <div id="cairoDateLabel" class="text-[11px]" style="color: var(--text-muted);">القاهرة</div>
+          </div>
+        </div>
+
+        <!-- Primary Navigation (6 Dedicated Spaces, Single-Line Crisp) -->
+        <nav class="hidden lg:flex items-center gap-1 shrink-0" aria-label="التنقل الرئيسي">
+          <button onclick="switchView('today')" id="nav-today" class="nav-btn active px-3 py-2 rounded-xl text-xs xl:text-sm whitespace-nowrap flex items-center gap-1.5">
+            <i data-lucide="layout-dashboard" class="w-4 h-4 shrink-0"></i><span>اليوم</span>
+          </button>
+          <button onclick="switchView('roadmap')" id="nav-roadmap" class="nav-btn px-3 py-2 rounded-xl text-xs xl:text-sm whitespace-nowrap flex items-center gap-1.5">
+            <i data-lucide="cpu" class="w-4 h-4 shrink-0"></i><span>الداتا والـ AI</span>
+          </button>
+          <button onclick="switchView('languages')" id="nav-languages" class="nav-btn px-3 py-2 rounded-xl text-xs xl:text-sm whitespace-nowrap flex items-center gap-1.5">
+            <i data-lucide="languages" class="w-4 h-4 shrink-0"></i><span>اللغات</span>
+          </button>
+          <button onclick="switchView('vision')" id="nav-vision" class="nav-btn px-3 py-2 rounded-xl text-xs xl:text-sm whitespace-nowrap flex items-center gap-1.5">
+            <i data-lucide="sparkles" class="w-4 h-4 shrink-0"></i><span>الرؤية</span>
+          </button>
+          <button onclick="switchView('analytics')" id="nav-analytics" class="nav-btn px-3 py-2 rounded-xl text-xs xl:text-sm whitespace-nowrap flex items-center gap-1.5">
+            <i data-lucide="activity" class="w-4 h-4 shrink-0"></i><span>التحليل</span>
+          </button>
+          <button onclick="switchView('archive')" id="nav-archive" class="nav-btn px-3 py-2 rounded-xl text-xs xl:text-sm whitespace-nowrap flex items-center gap-1.5">
+            <i data-lucide="archive" class="w-4 h-4 shrink-0"></i><span>الأرشيف</span>
+          </button>
+        </nav>
+
+        <!-- Live Studio Metrics + Focus Launcher + Theme Toggle -->
+        <div class="flex items-center gap-2 shrink-0">
+          <div class="hidden xl:flex items-center gap-1.5 text-[11px] font-bold">
+            <span id="hudHabits" class="px-2.5 py-1 rounded-full border whitespace-nowrap" style="background: var(--bg-card); border-color: var(--border-subtle);">اليوم 0/7</span>
+            <span id="hudStreak" class="px-2.5 py-1 rounded-full border whitespace-nowrap" style="background: var(--bg-card); border-color: var(--border-subtle); color: var(--ok);">Streak 0 يوم</span>
+            <span id="hudFocus" class="px-2.5 py-1 rounded-full border whitespace-nowrap" style="background: var(--bg-card); border-color: var(--border-subtle); color: var(--accent);">تركيز 0 د</span>
+          </div>
+
+          <button onclick="openFocusMode()" class="btn-accent px-3.5 py-2 rounded-xl text-xs sm:text-sm flex items-center gap-1.5 shrink-0" title="وضع التركيز بملء الشاشة (F)">
+            <i data-lucide="maximize-2" class="w-4 h-4"></i>
+            <span class="hidden sm:inline">جلسة تركيز</span>
+          </button>
+
+          <button onclick="toggleZenMode()" id="zenToggleBtn" class="btn-ghost w-9 h-9 rounded-xl flex items-center justify-center shrink-0" title="وضع الهدوء والقراءة الصافية (Z)">
+            <i data-lucide="feather" class="w-4 h-4"></i>
+          </button>
+
+          <button onclick="openCustomizer()" class="btn-ghost px-3 h-9 rounded-xl flex items-center gap-1.5 shrink-0 text-xs font-bold" title="تخصيص الألوان والشكل بمزاجك (C)">
+            <i data-lucide="palette" class="w-4 h-4" style="color: var(--accent);"></i>
+            <span class="hidden sm:inline">تخصيص</span>
+          </button>
+
+          <button onclick="toggleTheme()" id="themeToggleBtn" class="btn-ghost w-9 h-9 rounded-xl flex items-center justify-center shrink-0" title="تبديل الوضع الليلي / النهاري">
+            <i data-lucide="sun" class="w-4 h-4"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Mobile / Tablet Nav Strip -->
+      <div class="lg:hidden border-t overflow-x-auto" style="border-color: var(--border-subtle);">
+        <div class="flex items-center gap-1 px-3 py-2 min-w-max">
+          <button onclick="switchView('today')" id="mnav-today" class="nav-btn active px-3 py-1.5 rounded-lg text-xs flex items-center gap-1.5"><i data-lucide="layout-dashboard" class="w-3.5 h-3.5"></i>اليوم</button>
+          <button onclick="switchView('roadmap')" id="mnav-roadmap" class="nav-btn px-3 py-1.5 rounded-lg text-xs flex items-center gap-1.5"><i data-lucide="cpu" class="w-3.5 h-3.5"></i>الداتا والـ AI</button>
+          <button onclick="switchView('languages')" id="mnav-languages" class="nav-btn px-3 py-1.5 rounded-lg text-xs flex items-center gap-1.5"><i data-lucide="languages" class="w-3.5 h-3.5"></i>اللغات</button>
+          <button onclick="switchView('vision')" id="mnav-vision" class="nav-btn px-3 py-1.5 rounded-lg text-xs flex items-center gap-1.5"><i data-lucide="sparkles" class="w-3.5 h-3.5"></i>الرؤية</button>
+          <button onclick="switchView('analytics')" id="mnav-analytics" class="nav-btn px-3 py-1.5 rounded-lg text-xs flex items-center gap-1.5"><i data-lucide="activity" class="w-3.5 h-3.5"></i>التحليل</button>
+          <button onclick="switchView('archive')" id="mnav-archive" class="nav-btn px-3 py-1.5 rounded-lg text-xs flex items-center gap-1.5"><i data-lucide="archive" class="w-3.5 h-3.5"></i>الأرشيف</button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Content -->
+    <main id="appMain" class="flex-1 max-w-[1680px] w-full mx-auto px-4 lg:px-8 py-6 lg:py-8"></main>
+  </div>
+
+  <!-- FULL-SCREEN IMMERSIVE FOCUS SANCTUARY -->
+  <div id="focusOverlay" aria-modal="true" role="dialog">
+    <canvas id="focusCanvas"></canvas>
+
+    <div class="relative z-10 w-full h-full flex flex-col justify-between p-5 sm:p-8 lg:p-10 text-white">
+      <div class="flex flex-wrap items-center justify-between gap-4">
+        <div class="flex items-center gap-3">
+          <span class="px-3 py-1 rounded-full text-xs font-bold tracking-wide border border-white/15 bg-black/35 backdrop-blur-md">DEEP FOCUS SANCTUARY</span>
+          <span id="focusLinkedBadge" class="text-xs sm:text-sm text-white/85 bg-black/30 px-3 py-1 rounded-full border border-white/10">مرتبط بـ: Python / Data</span>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <div class="flex items-center bg-black/40 border border-white/15 rounded-xl p-1 backdrop-blur-md text-xs">
+            <button onclick="setFocusTheme('aurora')" id="ft-aurora" class="px-3 py-1.5 rounded-lg transition font-bold">شفق قطبي</button>
+            <button onclick="setFocusTheme('orbital')" id="ft-orbital" class="px-3 py-1.5 rounded-lg transition font-bold">حلقات مدارية</button>
+            <button onclick="setFocusTheme('ember')" id="ft-ember" class="px-3 py-1.5 rounded-lg transition font-bold">جمر هادي</button>
+          </div>
+          <button onclick="closeFocusMode()" class="px-3.5 py-2 rounded-xl bg-black/45 hover:bg-black/65 border border-white/15 text-xs sm:text-sm flex items-center gap-1.5 backdrop-blur-md transition">
+            <i data-lucide="minimize-2" class="w-4 h-4"></i><span>خروج (Esc)</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="flex-1 flex flex-col items-center justify-center my-4">
+        <div class="relative flex items-center justify-center w-72 h-72 sm:w-96 sm:h-96">
+          <svg class="absolute inset-0 w-full h-full -rotate-90" viewBox="0 0 320 320">
+            <circle cx="160" cy="160" r="144" fill="none" stroke="rgba(255,255,255,0.1)" stroke-width="7" />
+            <circle id="focusRingArc" cx="160" cy="160" r="144" fill="none" stroke="#34d399" stroke-width="7" stroke-linecap="round"
+              stroke-dasharray="904.78" stroke-dashoffset="0" style="transition: stroke-dashoffset 0.6s linear, stroke 0.4s ease;" />
+          </svg>
+          <div class="text-center z-10 px-6">
+            <div id="focusStatusLabel" class="text-xs uppercase tracking-[0.22em] text-white/65 mb-2 font-en">READY TO FOCUS</div>
+            <div id="focusClock" class="font-en text-6xl sm:text-7xl font-bold tracking-tight drop-shadow-[0_4px_24px_rgba(0,0,0,0.45)]">25:00</div>
+            <div id="focusTaskPreview" class="text-xs sm:text-sm text-white/80 mt-3 max-w-[230px] mx-auto truncate">Python / Data</div>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-3 mt-6">
+          <button onclick="toggleFocusTimer()" id="focusPlayBtn" class="btn-gold px-8 py-3.5 rounded-2xl text-base flex items-center gap-2 shadow-2xl">
+            <i data-lucide="play" class="w-5 h-5"></i><span>ابدأ الجلسة</span>
+          </button>
+          <button onclick="resetFocusTimer()" class="px-5 py-3.5 rounded-2xl bg-black/45 hover:bg-black/65 border border-white/15 text-sm flex items-center gap-2 backdrop-blur-md transition">
+            <i data-lucide="rotate-ccw" class="w-4 h-4"></i><span>إعادة</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="max-w-5xl w-full mx-auto bg-black/45 border border-white/15 backdrop-blur-xl rounded-2xl p-4 flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-4">
+        <div class="flex flex-wrap items-center gap-3">
+          <div class="flex items-center gap-2">
+            <label for="focusTargetSelect" class="text-xs text-white/75">الهدف:</label>
+            <select id="focusTargetSelect" onchange="updateFocusTarget(this.value)" class="bg-black/60 border border-white/15 rounded-xl px-3 py-1.5 text-xs sm:text-sm text-white outline-none"></select>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <button onclick="setFocusMinutes(25)" class="px-2.5 py-1.5 rounded-lg text-xs border border-white/15 hover:border-amber-300/60 transition">25 د</button>
+            <button onclick="setFocusMinutes(45)" class="px-2.5 py-1.5 rounded-lg text-xs border border-white/15 hover:border-amber-300/60 transition">45 د</button>
+            <button onclick="setFocusMinutes(60)" class="px-2.5 py-1.5 rounded-lg text-xs border border-white/15 hover:border-amber-300/60 transition">60 د</button>
+            <button onclick="setFocusMinutes(90)" class="px-2.5 py-1.5 rounded-lg text-xs border border-white/15 hover:border-amber-300/60 transition">90 د</button>
+          </div>
+          <label class="flex items-center gap-1.5 text-xs text-white/80 cursor-pointer select-none">
+            <input type="checkbox" id="focusAutoCheck" checked class="accent-amber-400 rounded" />
+            <span>علّم العادة تلقائياً عند الانتهاء</span>
+          </label>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2 border-t lg:border-t-0 pt-3 lg:pt-0 border-white/10">
+          <span class="text-xs text-white/75 flex items-center gap-1"><i data-lucide="volume-2" class="w-3.5 h-3.5"></i> الصوت:</span>
+          <button onclick="setAmbientSound('off')" id="snd-off" class="px-2.5 py-1.5 rounded-lg text-xs border border-white/15 transition">صامت</button>
+          <button onclick="setAmbientSound('rain')" id="snd-rain" class="px-2.5 py-1.5 rounded-lg text-xs border border-white/15 transition">مطر ليلي</button>
+          <button onclick="setAmbientSound('brown')" id="snd-brown" class="px-2.5 py-1.5 rounded-lg text-xs border border-white/15 transition">ضوضاء عميقة</button>
+          <button onclick="setAmbientSound('drone')" id="snd-drone" class="px-2.5 py-1.5 rounded-lg text-xs border border-white/15 transition">نبض هادي</button>
+          <input type="range" id="ambientVol" min="0" max="1" step="0.05" value="0.35" oninput="setAmbientVolume(this.value)" class="w-20 accent-amber-400" title="مستوى الصوت" />
+        </div>
+      </div>
+
+      <div class="text-center text-[11px] text-white/45 mt-2">
+        ملحوظة صريحة: صوت التنبيه وعدّاد المؤقت يشتغلوا طول ما الصفحة مفتوحة في المتصفح. اضغط Space للإيقاف/التشغيل.
+      </div>
+    </div>
+  </div>
+
+  <!-- Generic Studio Modal -->
+  <div id="studioModal" class="fixed inset-0 hidden items-center justify-center p-4" style="z-index: 100; background: rgba(3, 5, 10, 0.80); backdrop-filter: blur(10px);">
+    <div id="studioModalCard" class="studio-panel w-full max-w-2xl max-h-[90vh] overflow-y-auto p-6 relative" style="background: var(--bg-card-solid);"></div>
+  </div>
+
+  <!-- Live Studio Customizer Drawer -->
+  <div id="customizerBackdrop" onclick="closeCustomizer()"></div>
+  <aside id="customizerDrawer" aria-label="تخصيص الموقع">
+    <div class="p-5 sm:p-6 space-y-6">
+      <div class="flex items-center justify-between border-b pb-4" style="border-color: var(--border-subtle);">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl flex items-center justify-center border" style="background: var(--accent-soft); border-color: var(--border-strong);">
+            <i data-lucide="palette" class="w-5 h-5" style="color: var(--accent);"></i>
+          </div>
+          <div>
+            <h2 class="text-base font-black">تخصيص بمزاجك</h2>
+            <p class="text-[11px]" style="color: var(--text-muted);">كل تغيير بيتطبق فوراً ويتحفظ تلقائياً</p>
+          </div>
+        </div>
+        <button onclick="closeCustomizer()" class="btn-ghost p-2 rounded-xl"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+
+      <!-- Color Mode Presets -->
+      <div class="space-y-2.5">
+        <div class="text-xs font-bold" style="color: var(--accent);">1. نظام الألوان</div>
+        <div class="grid grid-cols-2 gap-2 text-xs">
+          <button onclick="setColorPreset('per-page')" id="cp-per-page" class="cp-btn p-2.5 rounded-xl border text-right font-bold transition">تلقائي لكل صفحة</button>
+          <button onclick="setColorPreset('gold')" id="cp-gold" class="cp-btn p-2.5 rounded-xl border text-right font-bold transition">ذهب وأوبسيديان</button>
+          <button onclick="setColorPreset('cyber')" id="cp-cyber" class="cp-btn p-2.5 rounded-xl border text-right font-bold transition">تركواز وبنفسجي</button>
+          <button onclick="setColorPreset('crimson')" id="cp-crimson" class="cp-btn p-2.5 rounded-xl border text-right font-bold transition">ياقوتي وعنبر</button>
+          <button onclick="setColorPreset('emerald')" id="cp-emerald" class="cp-btn p-2.5 rounded-xl border text-right font-bold transition">زمردي هادي</button>
+          <button onclick="setColorPreset('tokyo')" id="cp-tokyo" class="cp-btn p-2.5 rounded-xl border text-right font-bold transition font-en">Midnight Tokyo</button>
+          <button onclick="setColorPreset('nordic')" id="cp-nordic" class="cp-btn p-2.5 rounded-xl border text-right font-bold transition font-en">Nordic Mist</button>
+          <button onclick="setColorPreset('espresso')" id="cp-espresso" class="cp-btn p-2.5 rounded-xl border text-right font-bold transition font-en">Espresso Gold</button>
+          <button onclick="setColorPreset('mono')" id="cp-mono" class="cp-btn p-2.5 rounded-xl border text-right font-bold transition font-en">Monochrome Pro</button>
+          <button onclick="setColorPreset('custom')" id="cp-custom" class="cp-btn p-2.5 rounded-xl border text-right font-bold transition">ألوان مخصصة ✦</button>
+        </div>
+
+        <div id="customColorPickers" class="grid grid-cols-2 gap-3 pt-2">
+          <label class="p-2.5 rounded-xl border flex items-center justify-between gap-2 text-xs cursor-pointer" style="background: var(--bg-elev); border-color: var(--border-subtle);">
+            <span>اللون الأساسي</span>
+            <input type="color" id="pickPrimary" value="#f5c451" oninput="setCustomColors()" class="w-7 h-7 rounded cursor-pointer bg-transparent border-0" />
+          </label>
+          <label class="p-2.5 rounded-xl border flex items-center justify-between gap-2 text-xs cursor-pointer" style="background: var(--bg-elev); border-color: var(--border-subtle);">
+            <span>اللون الثانوي</span>
+            <input type="color" id="pickSecondary" value="#8b5cf6" oninput="setCustomColors()" class="w-7 h-7 rounded cursor-pointer bg-transparent border-0" />
+          </label>
+        </div>
+      </div>
+
+      <!-- Motion & Glow -->
+      <div class="space-y-3 pt-2 border-t" style="border-color: var(--border-subtle);">
+        <div class="text-xs font-bold" style="color: var(--accent);">2. الموشن جرافيك والإضاءة</div>
+        <div class="grid grid-cols-4 gap-1.5 text-[11px]">
+          <button onclick="setMotionLevel('off')" id="ml-off" class="ml-btn py-2 rounded-lg border font-bold transition">مغلق</button>
+          <button onclick="setMotionLevel('calm')" id="ml-calm" class="ml-btn py-2 rounded-lg border font-bold transition">هادئ</button>
+          <button onclick="setMotionLevel('medium')" id="ml-medium" class="ml-btn py-2 rounded-lg border font-bold transition">متوسط</button>
+          <button onclick="setMotionLevel('vivid')" id="ml-vivid" class="ml-btn py-2 rounded-lg border font-bold transition">حي وقوي</button>
+        </div>
+        <div>
+          <div class="flex items-center justify-between text-xs mb-1.5">
+            <span style="color: var(--text-secondary);">قوة إضاءة الخلفية (Glow)</span>
+            <span id="glowValLabel" class="font-en font-bold" style="color: var(--accent);">100%</span>
+          </div>
+          <input type="range" id="glowSlider" min="0" max="150" step="10" value="100" oninput="setGlowLevel(this.value)" class="w-full accent-amber-400" />
+        </div>
+      </div>
+
+      <!-- Typography & Card Radius -->
+      <div class="space-y-3 pt-2 border-t" style="border-color: var(--border-subtle);">
+        <div class="text-xs font-bold" style="color: var(--accent);">3. الخط وشكل الكروت</div>
+        <div class="grid grid-cols-3 gap-2 text-xs">
+          <button onclick="setFontScale(0.92)" id="fs-092" class="fs-btn py-2 rounded-xl border font-bold transition">مضغوط</button>
+          <button onclick="setFontScale(1)" id="fs-100" class="fs-btn py-2 rounded-xl border font-bold transition">عادي</button>
+          <button onclick="setFontScale(1.08)" id="fs-108" class="fs-btn py-2 rounded-xl border font-bold transition">كبير ومريح</button>
+        </div>
+        <div class="grid grid-cols-3 gap-2 text-xs">
+          <button onclick="setCardRadius(10)" id="cr-10" class="cr-btn py-2 rounded-xl border font-bold transition">حواف حادة</button>
+          <button onclick="setCardRadius(22)" id="cr-22" class="cr-btn py-2 rounded-xl border font-bold transition">متوازنة</button>
+          <button onclick="setCardRadius(30)" id="cr-30" class="cr-btn py-2 rounded-xl border font-bold transition">ناعمة</button>
+        </div>
+      </div>
+
+      <!-- Personalization & Widgets -->
+      <div class="space-y-3 pt-2 border-t" style="border-color: var(--border-subtle);">
+        <div class="text-xs font-bold" style="color: var(--accent);">4. لمستك الشخصية وشاشة اليوم</div>
+        <div class="space-y-2">
+          <input id="custNameInput" type="text" placeholder="اسمك في الهيرو (مثلاً: يوسف)" onchange="setCustomName(this.value)" class="studio-input w-full px-3 py-2 text-xs sm:text-sm" />
+          <input id="custMottoInput" type="text" placeholder="جملة تحفيز ثابتة بمزاجك (سيبها فاضية للتلقائي)" onchange="setCustomMotto(this.value)" class="studio-input w-full px-3 py-2 text-xs" />
+        </div>
+        <div class="space-y-2 pt-1 text-xs">
+          <label class="flex items-center justify-between p-2.5 rounded-xl border cursor-pointer" style="background: var(--bg-elev); border-color: var(--border-subtle);">
+            <span>إظهار الحلقة المتحركة في الهيرو</span>
+            <input type="checkbox" id="togRing" onchange="toggleWidget('showRing', this.checked)" class="accent-amber-400" />
+          </label>
+          <label class="flex items-center justify-between p-2.5 rounded-xl border cursor-pointer" style="background: var(--bg-elev); border-color: var(--border-subtle);">
+            <span>إظهار كارت Top 3 النهاردة</span>
+            <input type="checkbox" id="togTop3" onchange="toggleWidget('showTop3', this.checked)" class="accent-amber-400" />
+          </label>
+          <label class="flex items-center justify-between p-2.5 rounded-xl border cursor-pointer" style="background: var(--bg-elev); border-color: var(--border-subtle);">
+            <span>إظهار كارت الميه والنوم</span>
+            <input type="checkbox" id="togWaterSleep" onchange="toggleWidget('showWaterSleep', this.checked)" class="accent-amber-400" />
+          </label>
+          <label class="flex items-center justify-between p-2.5 rounded-xl border cursor-pointer" style="background: var(--bg-elev); border-color: var(--border-subtle);">
+            <span>ملمس حبيبي سينمائي (Film Grain)</span>
+            <input type="checkbox" id="togGrain" onchange="toggleWidget('filmGrain', this.checked)" class="accent-amber-400" />
+          </label>
+          <label class="flex items-center justify-between p-2.5 rounded-xl border cursor-pointer" style="background: var(--bg-elev); border-color: var(--border-subtle);">
+            <span>شريط تنقل عائم سفلي (Floating Dock)</span>
+            <input type="checkbox" id="togDock" onchange="toggleWidget('floatingDock', this.checked)" class="accent-amber-400" />
+          </label>
+        </div>
+      </div>
+
+      <!-- 5. Arabic Font + Glass Transparency -->
+      <div class="space-y-3 pt-2 border-t" style="border-color: var(--border-subtle);">
+        <div class="text-xs font-bold" style="color: var(--accent);">5. الخط العربي وشفافية الزجاج</div>
+        <div class="grid grid-cols-3 gap-2 text-xs">
+          <button onclick="setArabicFont('Cairo')" id="af-Cairo" class="py-2 rounded-xl border font-bold transition" style="font-family:'Cairo',sans-serif;">Cairo</button>
+          <button onclick="setArabicFont('Tajawal')" id="af-Tajawal" class="py-2 rounded-xl border font-bold transition" style="font-family:'Tajawal',sans-serif;">Tajawal</button>
+          <button onclick="setArabicFont('IBM Plex Sans Arabic')" id="af-IBM" class="py-2 rounded-xl border font-bold transition" style="font-family:'IBM Plex Sans Arabic',sans-serif;">IBM Plex</button>
+        </div>
+        <div>
+          <div class="flex items-center justify-between text-xs mb-1.5">
+            <span style="color: var(--text-secondary);">كثافة وشفافية الكروت</span>
+            <span id="glassValLabel" class="font-en font-bold" style="color: var(--accent);">82%</span>
+          </div>
+          <input type="range" id="glassSlider" min="48" max="98" step="2" value="82" oninput="setGlassOpacity(this.value)" class="w-full accent-amber-400" />
+        </div>
+      </div>
+
+      <!-- 6. UI Sound + Default Landing Page -->
+      <div class="space-y-3 pt-2 border-t" style="border-color: var(--border-subtle);">
+        <div class="text-xs font-bold" style="color: var(--accent);">6. أصوات التفاعل والصفحة الافتراضية</div>
+        <div class="grid grid-cols-3 gap-2 text-xs">
+          <button onclick="setUiSound('crystal')" id="us-crystal" class="py-2 rounded-xl border font-bold transition">كريستال</button>
+          <button onclick="setUiSound('soft')" id="us-soft" class="py-2 rounded-xl border font-bold transition">هادئ</button>
+          <button onclick="setUiSound('mute')" id="us-mute" class="py-2 rounded-xl border font-bold transition">صامت</button>
+        </div>
+        <div class="flex items-center justify-between gap-2 text-xs">
+          <label for="defaultPageSelect" style="color: var(--text-secondary);">الصفحة الافتراضية عند الفتح:</label>
+          <select id="defaultPageSelect" onchange="setDefaultPage(this.value)" class="studio-input px-3 py-1.5 text-xs">
+            <option value="today">اليوم</option>
+            <option value="roadmap">الداتا والـ AI</option>
+            <option value="languages">اللغات (EN & DE)</option>
+            <option value="vision">الرؤية والأهداف</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- 7. Mood Slots (2 Saved Custom Profiles) -->
+      <div class="space-y-2.5 pt-2 border-t" style="border-color: var(--border-subtle);">
+        <div class="text-xs font-bold" style="color: var(--accent);">7. توليفاتك المحفوظة (Mood Slots)</div>
+        <div class="grid grid-cols-2 gap-2 text-xs">
+          <div class="p-2.5 rounded-xl border space-y-2" style="background: var(--bg-elev); border-color: var(--border-subtle);">
+            <div class="font-bold text-[11px]">توليفة 1 (مثلاً الصبح)</div>
+            <div class="flex gap-1.5">
+              <button onclick="applyMoodSlot(1)" class="btn-accent flex-1 py-1.5 rounded-lg text-[11px]">تطبيق</button>
+              <button onclick="saveMoodSlot(1)" class="btn-ghost px-2.5 py-1.5 rounded-lg text-[11px]">حفظ</button>
+            </div>
+          </div>
+          <div class="p-2.5 rounded-xl border space-y-2" style="background: var(--bg-elev); border-color: var(--border-subtle);">
+            <div class="font-bold text-[11px]">توليفة 2 (مثلاً بالليل)</div>
+            <div class="flex gap-1.5">
+              <button onclick="applyMoodSlot(2)" class="btn-accent flex-1 py-1.5 rounded-lg text-[11px]">تطبيق</button>
+              <button onclick="saveMoodSlot(2)" class="btn-ghost px-2.5 py-1.5 rounded-lg text-[11px]">حفظ</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Reset Button -->
+      <div class="pt-3 border-t" style="border-color: var(--border-subtle);">
+        <button onclick="resetCustomPrefs()" class="btn-ghost w-full py-2.5 rounded-xl text-xs font-bold">رجّع إعدادات الشكل للافتراضي</button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Mini Floating Focus Timer (shows when session is running outside full-screen) -->
+  <div id="miniFocusBar" class="fixed bottom-5 right-5 hidden items-center gap-3 px-4 py-2.5 rounded-2xl border shadow-2xl backdrop-blur-xl transition-all"
+    style="z-index: 65; background: var(--bg-card-solid); border-color: var(--border-strong); box-shadow: 0 12px 38px rgba(0,0,0,0.45);">
+    <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse shrink-0"></span>
+    <div class="leading-tight">
+      <div id="miniFocusTarget" class="text-[11px] font-bold truncate max-w-[130px]" style="color: var(--text-secondary);">Python / Data</div>
+      <div id="miniFocusClock" class="font-en text-base font-black" style="color: var(--accent);">25:00</div>
+    </div>
+    <button onclick="toggleFocusTimer()" id="miniFocusToggle" class="btn-ghost w-8 h-8 rounded-xl flex items-center justify-center" title="إيقاف / تشغيل">
+      <i data-lucide="pause" class="w-4 h-4"></i>
+    </button>
+    <button onclick="openFocusMode()" class="btn-accent px-3 py-1.5 rounded-xl text-xs flex items-center gap-1" title="العودة للشاشة الكاملة">
+      <i data-lucide="maximize-2" class="w-3.5 h-3.5"></i><span>تكبير</span>
+    </button>
+  </div>
+
+  <!-- #17 macOS-Style Floating Glass Dock (optional via Customizer) -->
+  <nav id="floatingDock" class="hidden items-center gap-1.5 px-3 py-2 rounded-2xl" aria-label="شريط التنقل العائم">
+    <button onclick="switchView('today')" id="dock-today" class="dock-item w-10 h-10 rounded-xl flex items-center justify-center" title="اليوم (1)"><i data-lucide="layout-dashboard" class="w-5 h-5"></i></button>
+    <button onclick="switchView('roadmap')" id="dock-roadmap" class="dock-item w-10 h-10 rounded-xl flex items-center justify-center" title="الداتا والـ AI (2)"><i data-lucide="cpu" class="w-5 h-5"></i></button>
+    <button onclick="switchView('languages')" id="dock-languages" class="dock-item w-10 h-10 rounded-xl flex items-center justify-center" title="اللغات (3)"><i data-lucide="languages" class="w-5 h-5"></i></button>
+    <button onclick="switchView('vision')" id="dock-vision" class="dock-item w-10 h-10 rounded-xl flex items-center justify-center" title="الرؤية (4)"><i data-lucide="sparkles" class="w-5 h-5"></i></button>
+    <button onclick="switchView('analytics')" id="dock-analytics" class="dock-item w-10 h-10 rounded-xl flex items-center justify-center" title="التحليل (5)"><i data-lucide="activity" class="w-5 h-5"></i></button>
+    <button onclick="switchView('archive')" id="dock-archive" class="dock-item w-10 h-10 rounded-xl flex items-center justify-center" title="الأرشيف (6)"><i data-lucide="archive" class="w-5 h-5"></i></button>
+    <div class="w-px h-6 mx-1" style="background: var(--border-subtle);"></div>
+    <button onclick="openFocusMode()" class="dock-item w-10 h-10 rounded-xl flex items-center justify-center" style="background: var(--accent-soft); color: var(--accent);" title="وضع التركيز (F)"><i data-lucide="maximize-2" class="w-4 h-4"></i></button>
+  </nav>
+
+  <!-- Toast Stack -->
+  <div id="toastBox"></div>
+
+  <script src="js/app.js"></script>
+</body>
+</html>
