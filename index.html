@@ -281,6 +281,27 @@
       filter: saturate(1.1);
     }
     html[data-theme="light"] .hero-cover-bg { opacity: 0.14; }
+    #siteCustomBg {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      background-size: cover;
+      background-position: center;
+      display: none;
+      transform: scale(1.04);
+      transition: filter 0.25s ease, opacity 0.25s ease;
+    }
+    #siteCustomBgDim {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      background: #05070e;
+      opacity: 0;
+      display: none;
+      transition: opacity 0.25s ease;
+    }
     #focusCustomBg {
       position: absolute;
       inset: 0;
@@ -694,11 +715,292 @@
     @media (prefers-reduced-motion: reduce) {
       .anim-spin-slow, .anim-spin-rev, .anim-breathe, .view-enter { animation: none !important; }
     }
+  
+    /* === ROUND 4 ULTIMATE STUDIO CSS === */
+    /* #22 Custom Accent Scrollbar & Selection */
+    html[data-scroll-style="accent"] ::-webkit-scrollbar { width: 8px; height: 8px; }
+    html[data-scroll-style="accent"] ::-webkit-scrollbar-track { background: transparent; }
+    html[data-scroll-style="accent"] ::-webkit-scrollbar-thumb { background: var(--accent); border-radius: 999px; opacity: 0.7; }
+    html[data-scroll-style="accent"] ::selection { background: var(--accent); color: #05070e; }
+    html[data-scroll-style="minimal"] ::-webkit-scrollbar { width: 4px; height: 4px; }
+    html[data-scroll-style="minimal"] ::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.18); border-radius: 999px; }
+
+    /* #21 Tab Transition Animations */
+    @keyframes tabSlideIn { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes tabFadeBlur { from { opacity: 0; filter: blur(8px); } to { opacity: 1; filter: blur(0); } }
+    @keyframes tabZoomIn { from { opacity: 0; transform: scale(0.975); } to { opacity: 1; transform: scale(1); } }
+    html[data-tab-anim="slide"] #appMain.tab-anim-go { animation: tabSlideIn 0.28s cubic-bezier(.22,1,.36,1); }
+    html[data-tab-anim="fadeblur"] #appMain.tab-anim-go { animation: tabFadeBlur 0.28s ease-out; }
+    html[data-tab-anim="zoom"] #appMain.tab-anim-go { animation: tabZoomIn 0.25s cubic-bezier(.22,1,.36,1); }
+
+    /* #6 Card Hover & Border FX */
+    html[data-border-fx="spotlight"] .studio-card,
+    html[data-border-fx="spotlight"] .studio-panel,
+    html[data-border-fx="spotlight"] .habit-card {
+      position: relative;
+      overflow: hidden;
+    }
+    html[data-border-fx="spotlight"] .studio-card::after,
+    html[data-border-fx="spotlight"] .studio-panel::after,
+    html[data-border-fx="spotlight"] .habit-card::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      border-radius: inherit;
+      opacity: 0;
+      transition: opacity 0.25s ease;
+      background: radial-gradient(280px circle at var(--mx, 50%) var(--my, 50%), var(--accent-soft), transparent 70%);
+    }
+    html[data-border-fx="spotlight"] .studio-card:hover::after,
+    html[data-border-fx="spotlight"] .studio-panel:hover::after,
+    html[data-border-fx="spotlight"] .habit-card:hover::after { opacity: 1; }
+
+    @keyframes gradBorderFlow { 0% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } 100% { background-position: 0% 50%; } }
+    html[data-border-fx="gradient"] .studio-card,
+    html[data-border-fx="gradient"] .studio-panel {
+      border-color: transparent !important;
+      background-image: linear-gradient(var(--bg-card), var(--bg-card)), linear-gradient(120deg, var(--accent), var(--accent-2), var(--accent));
+      background-origin: border-box;
+      background-clip: padding-box, border-box;
+      background-size: 100% 100%, 220% 220%;
+      animation: gradBorderFlow 6s ease infinite;
+    }
+    html[data-border-fx="neon"] .studio-card:hover,
+    html[data-border-fx="neon"] .studio-panel:hover,
+    html[data-border-fx="neon"] .habit-card:hover {
+      border-color: var(--accent) !important;
+      box-shadow: 0 0 22px var(--accent-soft), 0 0 8px var(--accent-2-soft) !important;
+    }
+    html[data-border-fx="minimal"] .studio-card,
+    html[data-border-fx="minimal"] .studio-panel {
+      border-color: transparent !important;
+      box-shadow: none !important;
+    }
+
+    /* #16 Numbers & KPI Typography Style */
+    html[data-num-style="neon"] .kpi-val,
+    html[data-num-style="neon"] #focusTimeText,
+    html[data-num-style="neon"] .stat-num {
+      color: var(--accent) !important;
+      text-shadow: 0 0 14px var(--accent-soft), 0 0 28px var(--accent-soft);
+    }
+    html[data-num-style="digital"] .kpi-val,
+    html[data-num-style="digital"] #focusTimeText,
+    html[data-num-style="digital"] .stat-num {
+      font-family: 'JetBrains Mono', monospace !important;
+      letter-spacing: 0.04em;
+    }
+    html[data-num-style="gradient"] .kpi-val,
+    html[data-num-style="gradient"] #focusTimeText,
+    html[data-num-style="gradient"] .stat-num {
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    /* #2 Laptop Navigation Styles (Dock & Sidebar on lg+) */
+    #desktopDockNav, #desktopSidebarNav { display: none; }
+    @media (min-width: 1024px) {
+      html[data-nav-style="dock"] header.studio-header nav[aria-label="التنقل الرئيسي"] { display: none !important; }
+      html[data-nav-style="dock"] #desktopDockNav {
+        display: flex !important;
+        position: fixed;
+        bottom: 18px;
+        left: 50%;
+        transform: translateX(-50%);
+        z-index: 65;
+        gap: 6px;
+        padding: 7px 10px;
+        border-radius: 22px;
+        background: rgba(10, 14, 26, 0.84);
+        border: 1px solid var(--border-strong);
+        backdrop-filter: blur(22px);
+        -webkit-backdrop-filter: blur(22px);
+        box-shadow: 0 16px 40px rgba(0,0,0,0.48), 0 0 24px var(--accent-soft);
+      }
+      html[data-theme="light"][data-nav-style="dock"] #desktopDockNav { background: rgba(255,255,255,0.88); }
+      html[data-nav-style="dock"] #desktopDockNav .dock-btn {
+        transition: transform 0.2s cubic-bezier(.22,1,.36,1), background 0.2s ease;
+      }
+      html[data-nav-style="dock"] #desktopDockNav .dock-btn:hover { transform: translateY(-4px) scale(1.06); }
+      html[data-nav-style="dock"] #appMain { padding-bottom: 92px; }
+
+      html[data-nav-style="sidebar"] header.studio-header nav[aria-label="التنقل الرئيسي"] { display: none !important; }
+      html[data-nav-style="sidebar"] #desktopSidebarNav {
+        display: flex !important;
+        flex-direction: column;
+        position: fixed;
+        top: 72px;
+        right: 14px;
+        bottom: 18px;
+        width: 196px;
+        z-index: 55;
+        padding: 12px 10px;
+        gap: 6px;
+        border-radius: 22px;
+        background: var(--bg-card);
+        border: 1px solid var(--border-subtle);
+        backdrop-filter: blur(20px);
+        -webkit-backdrop-filter: blur(20px);
+      }
+      html[data-nav-style="sidebar"] #appMain { padding-right: 224px !important; }
+    }
+
+    /* #24 iOS Bottom Bar Styles */
+    html[data-ios-bar="pill"] #iosBottomBar {
+      left: 14px;
+      right: 14px;
+      bottom: max(12px, env(safe-area-inset-bottom, 12px));
+      border-radius: 26px;
+      border: 1px solid var(--border-strong);
+      padding: 6px 8px;
+      box-shadow: 0 14px 36px rgba(0,0,0,0.52);
+    }
+    html[data-ios-bar="icons"] #iosBottomBar .ios-tab-btn span { display: none !important; }
+    html[data-ios-bar="icons"] #iosBottomBar .ios-tab-btn { padding: 10px 4px; }
+
+    /* #1 Hero Layout Studio */
+    html[data-hero-layout="minimal"] .hero-orbital-col { display: none !important; }
+    html[data-hero-layout="minimal"] .hero-quote-line { display: none !important; }
+    html[data-hero-layout="minimal"] .hero-kpi-grid { grid-template-columns: repeat(4, minmax(0, 1fr)) !important; }
+    html[data-hero-layout="minimal"] .today-hero-panel { padding: 14px 18px !important; }
+    html[data-hero-layout="cinema"] .hero-orbital-col { display: none !important; }
+    html[data-hero-layout="cinema"] .today-hero-panel {
+      text-align: center;
+      padding: 28px 24px !important;
+      background: linear-gradient(135deg, var(--accent-soft), var(--bg-card) 55%, var(--accent-2-soft)) !important;
+    }
+    html[data-hero-layout="cinema"] .hero-main-col { align-items: center; text-align: center; width: 100%; }
+    html[data-hero-layout="cinema"] .hero-actions-row { justify-content: center; }
+    html[data-hero-layout="stats"] .hero-orbital-col { display: none !important; }
+    html[data-hero-layout="stats"] .hero-kpi-grid { grid-template-columns: repeat(4, minmax(0, 1fr)) !important; gap: 10px !important; }
+
+    /* #12 Interactive Cursor Aura */
+    #cursorAuraEl {
+      position: fixed;
+      top: 0; left: 0;
+      pointer-events: none;
+      z-index: 9998;
+      opacity: 0;
+      transform: translate(-50%, -50%);
+      transition: opacity 0.25s ease, width 0.2s ease, height 0.2s ease;
+      display: none;
+    }
+    html[data-cursor-aura="glow"] #cursorAuraEl {
+      display: block;
+      width: 240px; height: 240px;
+      border-radius: 999px;
+      background: radial-gradient(circle, var(--accent-soft) 0%, transparent 70%);
+      filter: blur(8px);
+    }
+    html[data-cursor-aura="ring"] #cursorAuraEl {
+      display: block;
+      width: 34px; height: 34px;
+      border-radius: 999px;
+      border: 1.5px solid var(--accent);
+      box-shadow: 0 0 12px var(--accent-soft);
+    }
+
+    /* #20 Desk Clock Screensaver Mode */
+    #focusOverlay.screensaver-mode .focus-hide-ss {
+      opacity: 0 !important;
+      pointer-events: none !important;
+      transform: translateY(10px);
+      transition: opacity 0.35s ease, transform 0.35s ease;
+    }
+    #focusOverlay.screensaver-mode #focusTimeText {
+      transform: scale(1.22);
+      transition: transform 0.4s cubic-bezier(.22,1,.36,1);
+    }
+    #focusScreensaverExitHint {
+      display: none;
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 30;
+    }
+    #focusOverlay.screensaver-mode #focusScreensaverExitHint { display: flex; }
+
+    /* #23 Quick Studio Splash Intro */
+    #studioSplash {
+      position: fixed;
+      inset: 0;
+      z-index: 99999;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      gap: 10px;
+      background: radial-gradient(circle at 50% 45%, var(--accent-soft), #060914 68%);
+      transition: opacity 0.38s ease, transform 0.38s ease;
+    }
+    #studioSplash.show { display: flex; opacity: 1; }
+    #studioSplash.fade-out { opacity: 0; transform: scale(1.04); pointer-events: none; }
+
+    /* #4 Completion Effects */
+    @keyframes r4Burst { 0% { opacity: 1; transform: translate(0,0) scale(1); } 100% { opacity: 0; transform: translate(var(--dx), var(--dy)) scale(0.2); } }
+    .r4-particle {
+      position: fixed;
+      pointer-events: none;
+      z-index: 9999;
+      border-radius: 999px;
+      animation: r4Burst 0.72s cubic-bezier(.16,1,.3,1) forwards;
+    }
+    @keyframes r4NeonWave { 0% { opacity: 0.9; transform: translate(-50%,-50%) scale(0.1); } 100% { opacity: 0; transform: translate(-50%,-50%) scale(2.8); } }
+    .r4-wave-ring {
+      position: fixed;
+      pointer-events: none;
+      z-index: 9999;
+      width: 120px; height: 120px;
+      border-radius: 999px;
+      border: 2.5px solid var(--accent);
+      box-shadow: 0 0 24px var(--accent);
+      animation: r4NeonWave 0.65s ease-out forwards;
+    }
+
   </style>
 </head>
 <body class="antialiased">
+  <!-- #23 Quick Studio Splash Intro -->
+  <div id="studioSplash" aria-hidden="true">
+    <div class="w-16 h-16 rounded-2xl flex items-center justify-center border shadow-2xl" style="background: linear-gradient(135deg, var(--accent-soft), var(--accent-2-soft)); border-color: var(--accent);">
+      <i data-lucide="compass" class="w-9 h-9" style="color: var(--accent);"></i>
+    </div>
+    <div class="font-en font-black tracking-[0.28em] text-2xl sm:text-3xl" style="color: var(--accent);">THE GRIND</div>
+    <div class="text-xs tracking-widest uppercase" style="color: var(--text-muted);">MODERN STUDIO OS</div>
+  </div>
+  <!-- #12 Cursor Aura -->
+  <div id="cursorAuraEl" aria-hidden="true"></div>
+  <!-- #2 Desktop Floating Dock -->
+  <nav id="desktopDockNav" aria-label="شريط عائم">
+    <button onclick="switchView('today')" data-nav-sync="today" class="dock-btn nav-btn px-3.5 py-2 rounded-2xl text-xs font-bold flex items-center gap-1.5"><i data-lucide="layout-dashboard" class="w-4 h-4"></i><span>اليوم</span></button>
+    <button onclick="switchView('roadmap')" data-nav-sync="roadmap" class="dock-btn nav-btn px-3.5 py-2 rounded-2xl text-xs font-bold flex items-center gap-1.5"><i data-lucide="cpu" class="w-4 h-4"></i><span>الداتا والـ AI</span></button>
+    <button onclick="switchView('languages')" data-nav-sync="languages" class="dock-btn nav-btn px-3.5 py-2 rounded-2xl text-xs font-bold flex items-center gap-1.5"><i data-lucide="languages" class="w-4 h-4"></i><span>اللغات</span></button>
+    <button onclick="switchView('vision')" data-nav-sync="vision" class="dock-btn nav-btn px-3.5 py-2 rounded-2xl text-xs font-bold flex items-center gap-1.5"><i data-lucide="sparkles" class="w-4 h-4"></i><span>الرؤية</span></button>
+    <button onclick="switchView('analytics')" data-nav-sync="analytics" class="dock-btn nav-btn px-3.5 py-2 rounded-2xl text-xs font-bold flex items-center gap-1.5"><i data-lucide="activity" class="w-4 h-4"></i><span>التحليل</span></button>
+    <div class="w-px mx-1" style="background: var(--border-subtle);"></div>
+    <button onclick="openFocusMode()" class="dock-btn px-3.5 py-2 rounded-2xl text-xs font-bold flex items-center gap-1.5" style="background: var(--accent-soft); color: var(--accent);"><i data-lucide="timer" class="w-4 h-4"></i><span>تركيز</span></button>
+  </nav>
+  <!-- #2 Desktop Sidebar -->
+  <aside id="desktopSidebarNav" aria-label="قائمة جانبية">
+    <div class="text-[10px] font-bold px-2.5 pb-1 uppercase tracking-wider" style="color: var(--text-muted);">مساحات الاستوديو</div>
+    <button onclick="switchView('today')" data-nav-sync="today" class="nav-btn w-full px-3 py-2.5 rounded-xl text-xs font-bold flex items-center gap-2.5 text-right"><i data-lucide="layout-dashboard" class="w-4 h-4"></i><span>اليوم</span></button>
+    <button onclick="switchView('roadmap')" data-nav-sync="roadmap" class="nav-btn w-full px-3 py-2.5 rounded-xl text-xs font-bold flex items-center gap-2.5 text-right"><i data-lucide="cpu" class="w-4 h-4"></i><span>الداتا والـ AI</span></button>
+    <button onclick="switchView('languages')" data-nav-sync="languages" class="nav-btn w-full px-3 py-2.5 rounded-xl text-xs font-bold flex items-center gap-2.5 text-right"><i data-lucide="languages" class="w-4 h-4"></i><span>اللغات</span></button>
+    <button onclick="switchView('vision')" data-nav-sync="vision" class="nav-btn w-full px-3 py-2.5 rounded-xl text-xs font-bold flex items-center gap-2.5 text-right"><i data-lucide="sparkles" class="w-4 h-4"></i><span>الرؤية</span></button>
+    <button onclick="switchView('analytics')" data-nav-sync="analytics" class="nav-btn w-full px-3 py-2.5 rounded-xl text-xs font-bold flex items-center gap-2.5 text-right"><i data-lucide="activity" class="w-4 h-4"></i><span>التحليل</span></button>
+    <div class="mt-auto pt-3 border-t space-y-1.5" style="border-color: var(--border-subtle);">
+      <button onclick="openFocusMode()" class="w-full px-3 py-2 rounded-xl text-xs font-bold flex items-center gap-2" style="background: var(--accent-soft); color: var(--accent);"><i data-lucide="timer" class="w-4 h-4"></i><span>جلسة تركيز</span></button>
+      <button onclick="toggleCustomizer()" class="w-full btn-ghost px-3 py-2 rounded-xl text-xs font-bold flex items-center gap-2"><i data-lucide="sliders-horizontal" class="w-4 h-4"></i><span>تخصيص</span></button>
+    </div>
+  </aside>
+
   <!-- Vivid Dynamic Motion Graphics Background -->
   <div id="topProgressHairline" aria-hidden="true"><div id="topProgressFill"></div></div>
+  <div id="siteCustomBg"></div>
+  <div id="siteCustomBgDim"></div>
   <canvas id="ambientCanvas"></canvas>
   <div id="filmGrain" aria-hidden="true"></div>
 
@@ -758,6 +1060,8 @@
             <span class="hidden sm:inline">تخصيص</span>
           </button>
 
+          <button onclick="cycleRandomBg()" id="hdrQuickBgBtn" class="btn-ghost p-2 rounded-xl hidden sm:inline-flex items-center justify-center" title="تغيير الخلفية عشوائياً"><i data-lucide="wand-sparkles" class="w-4 h-4"></i></button>
+          <button onclick="toggleZenMode()" id="hdrQuickZenBtn" class="btn-ghost p-2 rounded-xl hidden sm:inline-flex items-center justify-center" title="وضع Zen (Z)"><i data-lucide="eye-off" class="w-4 h-4"></i></button>
           <button onclick="toggleTheme()" id="themeToggleBtn" class="btn-ghost w-9 h-9 rounded-xl flex items-center justify-center shrink-0" title="تبديل الوضع الليلي / النهاري">
             <i data-lucide="sun" class="w-4 h-4"></i>
           </button>
@@ -786,7 +1090,7 @@
     <div id="focusCustomBg"></div>
 
     <div class="relative z-10 w-full h-full flex flex-col justify-between p-4 sm:p-7 lg:p-9 text-white overflow-y-auto">
-      <div class="flex flex-wrap items-center justify-between gap-3">
+      <div class="focus-hide-ss flex flex-wrap items-center justify-between gap-3">
         <div class="flex items-center gap-2 flex-wrap">
           <span class="px-3 py-1 rounded-full text-xs font-bold tracking-wide border border-white/15 bg-black/35 backdrop-blur-md">DEEP FOCUS SANCTUARY</span>
           <span id="focusLinkedBadge" class="text-xs text-white/85 bg-black/30 px-3 py-1 rounded-full border border-white/10">مرتبط بـ: Python / Data</span>
@@ -803,6 +1107,14 @@
             <button onclick="setFocusTheme('waves')" id="ft-waves" class="px-2.5 py-1 rounded-lg transition font-bold">موجات</button>
             <label id="ft-custom" class="px-2.5 py-1 rounded-lg transition font-bold cursor-pointer hover:bg-white/10">صورة+<input type="file" accept="image/*" class="hidden" onchange="uploadFocusBg(this)" /></label>
           </div>
+          <!-- #7 Always-on-Top PiP Pop-out -->
+          <button onclick="openFocusPiP()" id="focusPiPBtn" class="px-3 py-1.5 rounded-xl bg-amber-500/25 hover:bg-amber-500/40 border border-amber-400/45 text-amber-200 text-xs font-bold flex items-center gap-1.5 backdrop-blur-md transition" title="إخراج التايمر كنافذة عائمة فوق يوتيوب وأي تاب">
+            <i data-lucide="picture-in-picture-2" class="w-4 h-4"></i><span class="hidden sm:inline">نافذة عائمة (PiP)</span>
+          </button>
+          <!-- #20 Desk Clock Screensaver -->
+          <button onclick="toggleFocusScreensaver()" id="focusSsBtn" class="px-3 py-1.5 rounded-xl bg-black/45 hover:bg-black/65 border border-white/15 text-xs flex items-center gap-1.5 backdrop-blur-md transition" title="وضع ساعة المكتب الصافية">
+            <i data-lucide="monitor" class="w-4 h-4"></i><span class="hidden md:inline">ساعة المكتب</span>
+          </button>
           <!-- #2 True Browser Fullscreen -->
           <button onclick="toggleTrueFullscreen()" id="trueFsBtn" class="px-3 py-1.5 rounded-xl bg-black/45 hover:bg-black/65 border border-white/15 text-xs flex items-center gap-1.5 backdrop-blur-md transition" title="ملء الشاشة الكامل">
             <i data-lucide="fullscreen" class="w-4 h-4"></i><span class="hidden sm:inline">ملء الشاشة</span>
@@ -907,7 +1219,47 @@
         </div>
 
         <!-- #11 Multi-Track Ambient Sound Mixer -->
-        <div class="border-t border-white/10 pt-3 grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
+        
+        <!-- #14 Auto-Cycle Pomodoro + #13 Session Micro-Checklist -->
+        <div class="focus-hide-ss border-t border-white/10 pt-3 grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
+          <div class="bg-white/5 rounded-xl p-2.5 border border-white/10 space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-bold text-white/90 flex items-center gap-1.5"><i data-lucide="repeat" class="w-3.5 h-3.5 text-amber-300"></i>جولات بومودورو أوتوماتيك</span>
+              <div id="pomoDots" class="flex items-center gap-1"></div>
+            </div>
+            <div class="flex flex-wrap gap-1.5">
+              <button onclick="setPomoCycle('off')" id="pc-off" class="px-2.5 py-1 rounded-lg border border-white/15 bg-white/10 font-bold text-[11px]">إيقاف</button>
+              <button onclick="setPomoCycle('25-5')" id="pc-25-5" class="px-2.5 py-1 rounded-lg border border-white/15 bg-black/30 font-bold text-[11px]">4× (25/5)</button>
+              <button onclick="setPomoCycle('45-10')" id="pc-45-10" class="px-2.5 py-1 rounded-lg border border-white/15 bg-black/30 font-bold text-[11px]">4× (45/10)</button>
+              <button onclick="setPomoCycle('50-10')" id="pc-50-10" class="px-2.5 py-1 rounded-lg border border-white/15 bg-black/30 font-bold text-[11px]">3× (50/10)</button>
+            </div>
+            <div id="pomoStatusLabel" class="text-[11px] text-white/65">الوضع العادي — اختار دورة للتنقل التلقائي بين التركيز والراحة.</div>
+          </div>
+          <div class="bg-white/5 rounded-xl p-2.5 border border-white/10 space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="font-bold text-white/90 flex items-center gap-1.5"><i data-lucide="list-checks" class="w-3.5 h-3.5 text-emerald-300"></i>خطوات الجلسة الحالية</span>
+              <span id="focusMicroCount" class="font-en text-[10px] text-white/60">0/0</span>
+            </div>
+            <div class="flex gap-1.5">
+              <input id="focusMicroInput" type="text" placeholder="أضف خطوة للجلسة (مثلاً: حل مسألتين)..." onkeydown="if(event.key==='Enter')addFocusMicroTask()" class="flex-1 bg-black/40 border border-white/15 rounded-lg px-2.5 py-1 text-[11px] text-white outline-none focus:border-amber-400" />
+              <button onclick="addFocusMicroTask()" class="px-2.5 py-1 rounded-lg bg-amber-500/25 hover:bg-amber-500/40 text-amber-200 border border-amber-400/35 font-bold text-[11px]">إضافة</button>
+            </div>
+            <div id="focusMicroList" class="space-y-1 max-h-24 overflow-y-auto"></div>
+          </div>
+        </div>
+        <!-- #18 Ambient Sound Mix Presets -->
+        <div class="focus-hide-ss border-t border-white/10 pt-2.5 flex flex-wrap items-center gap-1.5 text-[11px]">
+          <span class="text-white/60 font-bold ml-1">خلطات صوت جاهزة:</span>
+          <button onclick="applySoundPreset('berlin')" class="px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 border border-white/15 transition">🌧️ ليلة برلين</button>
+          <button onclick="applySoundPreset('cafe')" class="px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 border border-white/15 transition">🔥 كافيه ونار هادية</button>
+          <button onclick="applySoundPreset('ocean')" class="px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 border border-white/15 transition">🌊 بحر ليلي</button>
+          <button onclick="applySoundPreset('deep')" class="px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 border border-white/15 transition">🎧 تركيز عميق</button>
+          <button onclick="applySoundPreset('mute')" class="px-2.5 py-1 rounded-lg bg-white/5 hover:bg-white/15 border border-white/10 text-white/70 transition">🔇 صمت</button>
+          <button onclick="saveCustomSoundPreset()" class="px-2.5 py-1 rounded-lg bg-amber-500/20 hover:bg-amber-500/35 border border-amber-400/35 text-amber-200 font-bold transition mr-auto">★ حفظ خلطتي</button>
+          <button onclick="applySoundPreset('custom')" id="btnCustomSoundPreset" class="px-2.5 py-1 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/35 border border-emerald-400/35 text-emerald-200 font-bold transition hidden">▶ خلطتي</button>
+        </div>
+        
+        <div class="focus-hide-ss border-t border-white/10 pt-3 grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
           <label class="flex flex-col gap-1 bg-white/5 rounded-xl px-3 py-2 border border-white/10">
             <div class="flex items-center justify-between"><span class="text-white/85 font-bold">مطر ليلي</span><span id="mixVal-rain" class="font-en text-[10px] text-amber-300">0%</span></div>
             <input type="range" id="mix-rain" min="0" max="1" step="0.05" value="0" oninput="setMixerChannel('rain', this.value)" class="w-full accent-amber-400" />
@@ -1027,15 +1379,205 @@
           </div>
           <input type="range" id="glowSlider" min="0" max="150" step="10" value="100" oninput="setGlowLevel(this.value)" class="w-full accent-amber-400" />
         </div>
-        <!-- #18 3 Interactive Background Modes -->
-        <div class="space-y-1.5">
-          <div class="text-[11px]" style="color: var(--text-secondary);">نمط الخلفية التفاعلية</div>
-          <div class="grid grid-cols-3 gap-1.5 text-[11px]">
-            <button onclick="setBgMode('mesh')" id="bgm-mesh" class="bgm-btn py-2 rounded-lg border font-bold transition">سديم لوني</button>
-            <button onclick="setBgMode('dots')" id="bgm-dots" class="bgm-btn py-2 rounded-lg border font-bold transition">نقاط تفاعلية</button>
-            <button onclick="setBgMode('stars')" id="bgm-stars" class="bgm-btn py-2 rounded-lg border font-bold transition">نجوم هادية</button>
+        <!-- Full Site Background Studio (10 Live Modes + Wallpaper + Dim/Blur) -->
+        <div class="space-y-2.5">
+          <div class="flex items-center justify-between text-[11px]">
+            <span class="font-bold" style="color: var(--text-secondary);">استوديو الخلفية (10 عوالم حية + صور)</span>
+            <label class="font-bold cursor-pointer underline" style="color: var(--accent);">رفع صورة خلفية<input type="file" accept="image/*" class="hidden" onchange="uploadSiteBg(this)" /></label>
+          </div>
+          <div class="grid grid-cols-2 gap-1.5 text-[11px]">
+            <button onclick="setBgMode('mesh')" id="bgm-mesh" class="bgm-btn px-2.5 py-2 rounded-xl border font-bold transition flex items-center gap-2">
+              <span class="w-3.5 h-3.5 rounded-full shrink-0 border border-white/20" style="background: radial-gradient(circle at 30% 30%, #f5c451, #8b5cf6 60%, #090d1a);"></span><span>سديم لوني</span>
+            </button>
+            <button onclick="setBgMode('aurora')" id="bgm-aurora" class="bgm-btn px-2.5 py-2 rounded-xl border font-bold transition flex items-center gap-2">
+              <span class="w-3.5 h-3.5 rounded-full shrink-0 border border-white/20" style="background: linear-gradient(135deg, #10b981, #06b6d4, #6366f1);"></span><span>شفق قطبي</span>
+            </button>
+            <button onclick="setBgMode('grid')" id="bgm-grid" class="bgm-btn px-2.5 py-2 rounded-xl border font-bold transition flex items-center gap-2">
+              <span class="w-3.5 h-3.5 rounded-full shrink-0 border border-white/20" style="background: linear-gradient(180deg, #1a0633 40%, #ec4899 55%, #06b6d4);"></span><span>سايبربانك 3D</span>
+            </button>
+            <button onclick="setBgMode('rain')" id="bgm-rain" class="bgm-btn px-2.5 py-2 rounded-xl border font-bold transition flex items-center gap-2">
+              <span class="w-3.5 h-3.5 rounded-full shrink-0 border border-white/20" style="background: linear-gradient(135deg, #06b6d4, #0f172a 55%, #f43f5e);"></span><span>مطر نيون</span>
+            </button>
+            <button onclick="setBgMode('stars')" id="bgm-stars" class="bgm-btn px-2.5 py-2 rounded-xl border font-bold transition flex items-center gap-2">
+              <span class="w-3.5 h-3.5 rounded-full shrink-0 border border-white/20" style="background: radial-gradient(circle, #e2e8f0 10%, #312e81 45%, #02030a 90%);"></span><span>مجرة وشهب</span>
+            </button>
+            <button onclick="setBgMode('waves')" id="bgm-waves" class="bgm-btn px-2.5 py-2 rounded-xl border font-bold transition flex items-center gap-2">
+              <span class="w-3.5 h-3.5 rounded-full shrink-0 border border-white/20" style="background: linear-gradient(160deg, #0284c7, #14b8a6, #031527);"></span><span>موجات محيط</span>
+            </button>
+            <button onclick="setBgMode('particles')" id="bgm-particles" class="bgm-btn px-2.5 py-2 rounded-xl border font-bold transition flex items-center gap-2">
+              <span class="w-3.5 h-3.5 rounded-full shrink-0 border border-white/20" style="background: radial-gradient(circle, #38bdf8, #1e1b4b 75%);"></span><span>شبكة عصبية AI</span>
+            </button>
+            <button onclick="setBgMode('bokeh')" id="bgm-bokeh" class="bgm-btn px-2.5 py-2 rounded-xl border font-bold transition flex items-center gap-2">
+              <span class="w-3.5 h-3.5 rounded-full shrink-0 border border-white/20" style="background: radial-gradient(circle at 35% 35%, #fbbf24, #f97316 50%, #1c0f13);"></span><span>بوكيه سينمائي</span>
+            </button>
+            <button onclick="setBgMode('dots')" id="bgm-dots" class="bgm-btn px-2.5 py-2 rounded-xl border font-bold transition flex items-center gap-2">
+              <span class="w-3.5 h-3.5 rounded-full shrink-0 border border-white/20" style="background: radial-gradient(circle, #a78bfa 25%, #0f172a 70%);"></span><span>ماتريكس نقاط</span>
+            </button>
+            <button onclick="setBgMode('solid')" id="bgm-solid" class="bgm-btn px-2.5 py-2 rounded-xl border font-bold transition flex items-center gap-2">
+              <span class="w-3.5 h-3.5 rounded-full shrink-0 border border-white/25" style="background: #070a12;"></span><span>سادة صافي</span>
+            </button>
+          </div>
+          <div class="grid grid-cols-4 gap-1 text-[10px] pt-0.5">
+            <button onclick="setSiteBgPreset('berlin')" id="bgm-photo-berlin" class="py-1.5 rounded-lg border font-bold transition" style="background: var(--bg-elev); border-color: var(--border-subtle);">صورة برلين</button>
+            <button onclick="setSiteBgPreset('desk')" id="bgm-photo-desk" class="py-1.5 rounded-lg border font-bold transition" style="background: var(--bg-elev); border-color: var(--border-subtle);">صورة المكتب</button>
+            <button onclick="setSiteBgPreset('gym')" id="bgm-photo-gym" class="py-1.5 rounded-lg border font-bold transition" style="background: var(--bg-elev); border-color: var(--border-subtle);">صورة الجيم</button>
+            <button onclick="setBgMode('photo')" id="bgm-photo" class="bgm-btn py-1.5 rounded-lg border font-bold transition">صورتي</button>
+          </div>
+          <div class="space-y-2 pt-1">
+            <div>
+              <div class="flex items-center justify-between text-[11px] mb-1">
+                <span style="color: var(--text-muted);">وضوح وقوة الخلفية الحية</span>
+                <span id="bgIntensityValLabel" class="font-en font-bold" style="color: var(--accent);">115%</span>
+              </div>
+              <input type="range" id="bgIntensitySlider" min="40" max="160" step="5" value="115" oninput="setBgIntensity(this.value)" class="w-full accent-amber-400" />
+            </div>
+            <div class="grid grid-cols-2 gap-2.5">
+              <div>
+                <div class="flex items-center justify-between text-[11px] mb-1">
+                  <span style="color: var(--text-muted);">تعتيم الصور</span>
+                  <span id="bgDimValLabel" class="font-en font-bold" style="color: var(--accent);">45%</span>
+                </div>
+                <input type="range" id="bgDimSlider" min="0" max="85" step="5" value="45" oninput="setBgDim(this.value)" class="w-full accent-amber-400" />
+              </div>
+              <div>
+                <div class="flex items-center justify-between text-[11px] mb-1">
+                  <span style="color: var(--text-muted);">تغبيش الخلفية</span>
+                  <span id="bgBlurValLabel" class="font-en font-bold" style="color: var(--accent);">2px</span>
+                </div>
+                <input type="range" id="bgBlurSlider" min="0" max="24" step="2" value="2" oninput="setBgBlur(this.value)" class="w-full accent-amber-400" />
+              </div>
+            </div>
           </div>
         </div>
+        
+        <!-- === ROUND 4: 6 ONE-CLICK STUDIO SCENES (#9) === -->
+        <div class="pt-3 border-t space-y-2.5" style="border-color: var(--border-subtle);">
+          <div class="text-xs font-black flex items-center gap-1.5" style="color: var(--accent);">
+            <i data-lucide="sparkles" class="w-3.5 h-3.5"></i><span>مشاهد استوديو كاملة بضغطة واحدة (6 Scenes)</span>
+          </div>
+          <div class="grid grid-cols-2 gap-1.5 text-[11px]">
+            <button onclick="applyStudioScene('tokyo')" class="px-2.5 py-2 rounded-xl border font-bold text-right transition hover:scale-[1.01]" style="background: linear-gradient(135deg, rgba(6,182,212,0.18), rgba(244,63,94,0.16)); border-color: var(--border-subtle);">🌧️ Tokyo Rain</button>
+            <button onclick="applyStudioScene('berlin')" class="px-2.5 py-2 rounded-xl border font-bold text-right transition hover:scale-[1.01]" style="background: linear-gradient(135deg, rgba(245,196,81,0.18), rgba(99,102,241,0.16)); border-color: var(--border-subtle);">🏛️ Berlin Midnight</button>
+            <button onclick="applyStudioScene('cyber')" class="px-2.5 py-2 rounded-xl border font-bold text-right transition hover:scale-[1.01]" style="background: linear-gradient(135deg, rgba(236,72,153,0.18), rgba(34,211,238,0.18)); border-color: var(--border-subtle);">🧬 Cyber Bio-Lab</button>
+            <button onclick="applyStudioScene('ocean')" class="px-2.5 py-2 rounded-xl border font-bold text-right transition hover:scale-[1.01]" style="background: linear-gradient(135deg, rgba(14,165,233,0.20), rgba(20,184,166,0.18)); border-color: var(--border-subtle);">🌊 Deep Ocean</button>
+            <button onclick="applyStudioScene('oled')" class="px-2.5 py-2 rounded-xl border font-bold text-right transition hover:scale-[1.01]" style="background: linear-gradient(135deg, rgba(15,23,42,0.6), rgba(30,41,59,0.4)); border-color: var(--border-subtle);">🖤 Minimal OLED</button>
+            <button onclick="applyStudioScene('golden')" class="px-2.5 py-2 rounded-xl border font-bold text-right transition hover:scale-[1.01]" style="background: linear-gradient(135deg, rgba(251,191,36,0.22), rgba(249,115,22,0.18)); border-color: var(--border-subtle);">✨ Golden Hour</button>
+          </div>
+        </div>
+
+        <!-- === #1 HERO LAYOUT + #8 GREETING / LIVE CLOCK === -->
+        <div class="pt-3 border-t space-y-2.5" style="border-color: var(--border-subtle);">
+          <div class="text-[11px] font-bold" style="color: var(--text-secondary);">شكل الهيرو في صفحة اليوم</div>
+          <div class="grid grid-cols-2 gap-1.5 text-[11px]">
+            <button onclick="setR4Pref('heroLayout','orbital')" id="hl-orbital" class="r4-pill py-1.5 rounded-lg border font-bold">المداري (الكلاسيك)</button>
+            <button onclick="setR4Pref('heroLayout','minimal')" id="hl-minimal" class="r4-pill py-1.5 rounded-lg border font-bold">شريط مينيمال رفيع</button>
+            <button onclick="setR4Pref('heroLayout','cinema')" id="hl-cinema" class="r4-pill py-1.5 rounded-lg border font-bold">سينمائي بعرض الشاشة</button>
+            <button onclick="setR4Pref('heroLayout','stats')" id="hl-stats" class="r4-pill py-1.5 rounded-lg border font-bold">لوحة أرقام مدمجة</button>
+          </div>
+          <div class="text-[11px] font-bold pt-1" style="color: var(--text-secondary);">عرض الترحيب والساعة الحية</div>
+          <div class="grid grid-cols-3 gap-1 text-[10px]">
+            <button onclick="setR4Pref('heroClockMode','greeting')" id="hc-mode-greeting" class="r4-pill py-1.5 rounded-lg border font-bold">ترحيب عادي</button>
+            <button onclick="setR4Pref('heroClockMode','clock')" id="hc-mode-clock" class="r4-pill py-1.5 rounded-lg border font-bold">ساعة حية ⏱️</button>
+            <button onclick="setR4Pref('heroClockMode','remaining')" id="hc-mode-remaining" class="r4-pill py-1.5 rounded-lg border font-bold">باقي اليوم</button>
+            <button onclick="setR4Pref('heroClockMode','custom')" id="hc-mode-custom" class="r4-pill py-1.5 rounded-lg border font-bold col-span-2">جملتي التحفيزية</button>
+            <button onclick="setR4Pref('heroClockMode','hidden')" id="hc-mode-hidden" class="r4-pill py-1.5 rounded-lg border font-bold">إخفاء</button>
+          </div>
+          <input id="customHeroQuoteInput" type="text" placeholder="اكتب جملتك الخاصة في الهيرو..." onchange="setR4Pref('customHeroQuote', this.value)" class="studio-input w-full px-3 py-1.5 text-xs" />
+        </div>
+
+        <!-- === #2 LAPTOP NAV STYLE + #24 iOS BOTTOM BAR === -->
+        <div class="pt-3 border-t space-y-2.5" style="border-color: var(--border-subtle);">
+          <div class="text-[11px] font-bold" style="color: var(--text-secondary);">شريط التنقل على اللابتوب</div>
+          <div class="grid grid-cols-3 gap-1.5 text-[11px]">
+            <button onclick="setR4Pref('navStyle','top')" id="ns-top" class="r4-pill py-1.5 rounded-lg border font-bold">علوي ثابت</button>
+            <button onclick="setR4Pref('navStyle','dock')" id="ns-dock" class="r4-pill py-1.5 rounded-lg border font-bold">Floating Dock</button>
+            <button onclick="setR4Pref('navStyle','sidebar')" id="ns-sidebar" class="r4-pill py-1.5 rounded-lg border font-bold">Sidebar جانبي</button>
+          </div>
+          <div class="text-[11px] font-bold pt-1" style="color: var(--text-secondary);">شكل الشريط السفلي على الآيفون</div>
+          <div class="grid grid-cols-3 gap-1.5 text-[11px]">
+            <button onclick="setR4Pref('iosBarStyle','glass')" id="ib-glass" class="r4-pill py-1.5 rounded-lg border font-bold">شريط زجاجي</button>
+            <button onclick="setR4Pref('iosBarStyle','pill')" id="ib-pill" class="r4-pill py-1.5 rounded-lg border font-bold">كبسولة عائمة</button>
+            <button onclick="setR4Pref('iosBarStyle','icons')" id="ib-icons" class="r4-pill py-1.5 rounded-lg border font-bold">أيقونات فقط</button>
+          </div>
+        </div>
+
+        <!-- === #6 BORDER FX + #16 NUMBERS STYLE + #4 COMPLETION FX === -->
+        <div class="pt-3 border-t space-y-2.5" style="border-color: var(--border-subtle);">
+          <div class="text-[11px] font-bold" style="color: var(--text-secondary);">حواف الكروت وحركة الماوس</div>
+          <div class="grid grid-cols-3 gap-1 text-[10px]">
+            <button onclick="setR4Pref('borderFx','default')" id="bf-default" class="r4-pill py-1.5 rounded-lg border font-bold">كلاسيك</button>
+            <button onclick="setR4Pref('borderFx','spotlight')" id="bf-spotlight" class="r4-pill py-1.5 rounded-lg border font-bold">Spotlight ✨</button>
+            <button onclick="setR4Pref('borderFx','gradient')" id="bf-gradient" class="r4-pill py-1.5 rounded-lg border font-bold">جراديانت حي</button>
+            <button onclick="setR4Pref('borderFx','neon')" id="bf-neon" class="r4-pill py-1.5 rounded-lg border font-bold col-span-2">توهج نيون</button>
+            <button onclick="setR4Pref('borderFx','minimal')" id="bf-minimal" class="r4-pill py-1.5 rounded-lg border font-bold">بدون حواف</button>
+          </div>
+          <div class="text-[11px] font-bold pt-1" style="color: var(--text-secondary);">ستايل الأرقام والعدادات</div>
+          <div class="grid grid-cols-4 gap-1 text-[10px]">
+            <button onclick="setR4Pref('numStyle','default')" id="nm-default" class="r4-pill py-1.5 rounded-lg border font-bold">عادي</button>
+            <button onclick="setR4Pref('numStyle','neon')" id="nm-neon" class="r4-pill py-1.5 rounded-lg border font-bold">نيون</button>
+            <button onclick="setR4Pref('numStyle','digital')" id="nm-digital" class="r4-pill py-1.5 rounded-lg border font-bold">ديجيتال</button>
+            <button onclick="setR4Pref('numStyle','gradient')" id="nm-gradient" class="r4-pill py-1.5 rounded-lg border font-bold">جراديانت</button>
+          </div>
+          <div class="text-[11px] font-bold pt-1" style="color: var(--text-secondary);">مؤثر الاحتفال عند الإنجاز</div>
+          <div class="grid grid-cols-3 gap-1 text-[10px]">
+            <button onclick="setR4Pref('completeFx','sparks')" id="cf-sparks" class="r4-pill py-1.5 rounded-lg border font-bold">شرارات ذهبية</button>
+            <button onclick="setR4Pref('completeFx','wave')" id="cf-wave" class="r4-pill py-1.5 rounded-lg border font-bold">موجة نيون</button>
+            <button onclick="setR4Pref('completeFx','confetti')" id="cf-confetti" class="r4-pill py-1.5 rounded-lg border font-bold">كونفيتي رايق</button>
+            <button onclick="setR4Pref('completeFx','pulse')" id="cf-pulse" class="r4-pill py-1.5 rounded-lg border font-bold col-span-2">نبض زجاجي</button>
+            <button onclick="setR4Pref('completeFx','none')" id="cf-none" class="r4-pill py-1.5 rounded-lg border font-bold">بدون</button>
+          </div>
+        </div>
+
+        <!-- === #12 CURSOR AURA + #21 TAB ANIM + #22 SCROLLBAR + #17 HEADER + #23 SPLASH === -->
+        <div class="pt-3 border-t space-y-2.5" style="border-color: var(--border-subtle);">
+          <div class="text-[11px] font-bold" style="color: var(--text-secondary);">هالة الماوس التفاعلية (لابتوب)</div>
+          <div class="grid grid-cols-4 gap-1 text-[10px]">
+            <button onclick="setR4Pref('cursorAura','off')" id="ca-off" class="r4-pill py-1.5 rounded-lg border font-bold">إيقاف</button>
+            <button onclick="setR4Pref('cursorAura','glow')" id="ca-glow" class="r4-pill py-1.5 rounded-lg border font-bold">هالة ضوء</button>
+            <button onclick="setR4Pref('cursorAura','ring')" id="ca-ring" class="r4-pill py-1.5 rounded-lg border font-bold">حلقة دقيقة</button>
+            <button onclick="setR4Pref('cursorAura','stars')" id="ca-stars" class="r4-pill py-1.5 rounded-lg border font-bold">أثر نجوم</button>
+          </div>
+          <div class="text-[11px] font-bold pt-1" style="color: var(--text-secondary);">حركة الانتقال بين الصفحات</div>
+          <div class="grid grid-cols-4 gap-1 text-[10px]">
+            <button onclick="setR4Pref('tabAnim','slide')" id="ta-slide" class="r4-pill py-1.5 rounded-lg border font-bold">انزلاق</button>
+            <button onclick="setR4Pref('tabAnim','fadeblur')" id="ta-fadeblur" class="r4-pill py-1.5 rounded-lg border font-bold">تلاشي</button>
+            <button onclick="setR4Pref('tabAnim','zoom')" id="ta-zoom" class="r4-pill py-1.5 rounded-lg border font-bold">تكبير</button>
+            <button onclick="setR4Pref('tabAnim','instant')" id="ta-instant" class="r4-pill py-1.5 rounded-lg border font-bold">فوري</button>
+          </div>
+          <div class="text-[11px] font-bold pt-1" style="color: var(--text-secondary);">شريط التمرير (Scrollbar) والتظليل</div>
+          <div class="grid grid-cols-3 gap-1 text-[10px]">
+            <button onclick="setR4Pref('scrollStyle','accent')" id="ss-accent" class="r4-pill py-1.5 rounded-lg border font-bold">بلون الثيم</button>
+            <button onclick="setR4Pref('scrollStyle','minimal')" id="ss-minimal" class="r4-pill py-1.5 rounded-lg border font-bold">رفيع ناعم</button>
+            <button onclick="setR4Pref('scrollStyle','default')" id="ss-default" class="r4-pill py-1.5 rounded-lg border font-bold">افتراضي</button>
+          </div>
+          <div class="space-y-1.5 pt-1 text-[11px]">
+            <label class="flex items-center justify-between cursor-pointer">
+              <span style="color: var(--text-secondary);">زرار تغيير الخلفية السريع في الهيدر</span>
+              <input type="checkbox" id="togHdrBg" onchange="setR4Pref('showHdrBg', this.checked)" class="accent-amber-400" />
+            </label>
+            <label class="flex items-center justify-between cursor-pointer">
+              <span style="color: var(--text-secondary);">زرار وضع Zen السريع في الهيدر</span>
+              <input type="checkbox" id="togHdrZen" onchange="setR4Pref('showHdrZen', this.checked)" class="accent-amber-400" />
+            </label>
+            <div class="flex items-center justify-between">
+              <label class="flex items-center gap-2 cursor-pointer">
+                <input type="checkbox" id="togSplash" onchange="setR4Pref('splashIntro', this.checked)" class="accent-amber-400" />
+                <span style="color: var(--text-secondary);">شاشة افتتاحية سريعة عند الفتح</span>
+              </label>
+              <button onclick="playSplashIntro(true)" class="text-[10px] font-bold underline" style="color: var(--accent);">معاينة</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- === #10 TODAY PAGE LAYOUT BUILDER === -->
+        <div class="pt-3 border-t space-y-2" style="border-color: var(--border-subtle);">
+          <div class="flex items-center justify-between text-[11px]">
+            <span class="font-bold" style="color: var(--text-secondary);">ترتيب وإخفاء أقسام صفحة اليوم</span>
+            <button onclick="resetTodayLayout()" class="text-[10px] underline" style="color: var(--text-muted);">إرجاع الافتراضي</button>
+          </div>
+          <div id="todayLayoutBuilderList" class="space-y-1.5 text-[11px]"></div>
+        </div>
+        
         <!-- #2 Circadian Ambient Glow -->
         <label class="flex items-center justify-between p-2.5 rounded-xl border cursor-pointer text-xs" style="background: var(--bg-elev); border-color: var(--border-subtle);">
           <span>إضاءة تلقائية حسب وقت بلقاس (Circadian)</span>
@@ -1199,7 +1741,15 @@
         <button onclick="closeCustomizer(); openSyncToolsModal();" class="btn-accent w-full py-2.5 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 mb-2"><i data-lucide="cloud" class="w-4 h-4"></i><span>المزامنة والنسخ وتذكيرات الآيفون</span></button>
         <button onclick="resetCustomPrefs()" class="btn-ghost w-full py-2.5 rounded-xl text-xs font-bold">رجّع إعدادات الشكل للافتراضي</button>
       </div>
-    </div>
+    
+    <button id="focusScreensaverExitHint" onclick="toggleFocusScreensaver()" class="px-4 py-2 rounded-full bg-black/55 hover:bg-black/75 border border-white/20 text-xs text-white/85 backdrop-blur-md items-center gap-2 transition">
+      <i data-lucide="minimize-2" class="w-3.5 h-3.5"></i><span>اضغط هنا أو Esc للرجوع لأزرار التحكم</span>
+    </button>
+  </div>
+  <!-- Hidden PiP Fallback Canvas & Video -->
+  <canvas id="pipFallbackCanvas" width="480" height="220" class="hidden"></canvas>
+  <video id="pipFallbackVideo" class="hidden" muted playsinline></video>
+
   </aside>
 
   <!-- Mini Floating Focus Timer (shows when session is running outside full-screen) -->
@@ -4040,61 +4590,390 @@
       const c = document.getElementById('ambientCanvas'); if (!c) return;
       const ctx = c.getContext('2d');
       let w = 0, h = 0;
-      const orbs = [];
+      const nodes = [];
+      const rainDrops = [];
+      const bokehOrbs = [];
+      const stars = [];
+      const meteors = [];
 
       function resize() {
-        w = c.width = window.innerWidth; h = c.height = window.innerHeight;
-        orbs.length = 0;
-        for (let i = 0; i < 36; i++) {
-          orbs.push({ x: Math.random() * w, y: Math.random() * h, r: 2 + Math.random() * 3.8, vx: (Math.random() - 0.5) * 0.32, vy: -0.18 - Math.random() * 0.4, phase: Math.random() * Math.PI * 2, alt: i % 2 === 0 });
+        w = c.width = window.innerWidth;
+        h = c.height = window.innerHeight;
+        nodes.length = 0;
+        const nodeCount = w < 640 ? 34 : 58;
+        for (let i = 0; i < nodeCount; i++) {
+          nodes.push({
+            x: Math.random() * w, y: Math.random() * h,
+            vx: (Math.random() - 0.5) * 0.55, vy: (Math.random() - 0.5) * 0.55,
+            r: 2.2 + Math.random() * 2.8, alt: i % 2 === 0
+          });
+        }
+        rainDrops.length = 0;
+        const rCount = w < 640 ? 65 : 120;
+        for (let i = 0; i < rCount; i++) {
+          rainDrops.push({
+            x: Math.random() * w, y: Math.random() * h,
+            len: 28 + Math.random() * 55,
+            spd: 6 + Math.random() * 9,
+            cyan: i % 3 !== 0
+          });
+        }
+        bokehOrbs.length = 0;
+        for (let i = 0; i < 28; i++) {
+          bokehOrbs.push({
+            x: Math.random() * w, y: Math.random() * h,
+            r: 28 + Math.random() * 95,
+            vx: (Math.random() - 0.5) * 0.35, vy: -0.12 - Math.random() * 0.3,
+            hue: i % 3, phase: Math.random() * Math.PI * 2
+          });
+        }
+        stars.length = 0;
+        const sCount = w < 640 ? 110 : 190;
+        for (let i = 0; i < sCount; i++) {
+          stars.push({
+            x: Math.random() * w, y: Math.random() * h,
+            r: 0.7 + Math.random() * 2.1,
+            tw: Math.random() * Math.PI * 2,
+            sp: 1.5 + Math.random() * 2.5,
+            tint: i % 5 === 0 ? '#93c5fd' : i % 7 === 0 ? '#fde68a' : '#f8fafc'
+          });
         }
       }
       resize();
-      window.addEventListener('resize', () => { resize(); if (focusState.open) resizeFocusCanvas(); });
+      window.addEventListener('resize', () => { resize(); if (typeof focusState !== 'undefined' && focusState.open && typeof resizeFocusCanvas === 'function') resizeFocusCanvas(); });
 
-      const prefersReduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       let t = 0, ptrX = -999, ptrY = -999;
       window.addEventListener('pointermove', e => { ptrX = e.clientX; ptrY = e.clientY; }, { passive: true });
-      const stars = Array.from({ length: 85 }, () => ({ x: Math.random(), y: Math.random(), r: 0.7 + Math.random() * 1.5, tw: Math.random() * Math.PI * 2 }));
 
       const palettes = {
-        today:     { c1: 'rgba(139,92,246,0.22)',  c2: 'rgba(245,196,81,0.18)',  p1: 'rgba(245,196,81,0.45)',  p2: 'rgba(167,139,250,0.42)' },
-        roadmap:   { c1: 'rgba(20,184,166,0.22)',  c2: 'rgba(16,185,129,0.18)',  p1: 'rgba(45,212,191,0.45)',  p2: 'rgba(52,211,153,0.42)' },
-        languages: { c1: 'rgba(56,189,248,0.22)',  c2: 'rgba(249,115,22,0.20)',  p1: 'rgba(56,189,248,0.48)',  p2: 'rgba(251,146,60,0.46)' },
-        vision:    { c1: 'rgba(251,191,36,0.22)',  c2: 'rgba(251,146,60,0.18)',  p1: 'rgba(251,191,36,0.48)',  p2: 'rgba(251,146,60,0.42)' },
-        analytics: { c1: 'rgba(168,85,247,0.24)',  c2: 'rgba(236,72,153,0.18)',  p1: 'rgba(192,132,252,0.45)', p2: 'rgba(244,114,182,0.42)' },
-        archive:   { c1: 'rgba(244,114,182,0.20)', c2: 'rgba(245,196,81,0.16)',  p1: 'rgba(244,114,182,0.45)', p2: 'rgba(245,196,81,0.40)' }
+        today:     { c1: '#8b5cf6', c2: '#f5c451' },
+        roadmap:   { c1: '#14b8a6', c2: '#10b981' },
+        languages: { c1: '#38bdf8', c2: '#f97316' },
+        vision:    { c1: '#fbbf24', c2: '#fb923c' },
+        analytics: { c1: '#a855f7', c2: '#ec4899' }
       };
+
+      function paintSky(stops) {
+        const g = ctx.createLinearGradient(0, 0, 0, h);
+        stops.forEach(([pos, col]) => g.addColorStop(pos, col));
+        ctx.fillStyle = g;
+        ctx.fillRect(0, 0, w, h);
+      }
 
       function loop() {
         ctx.clearRect(0, 0, w, h);
         const prefs = state.prefs || freshState().prefs;
-        let pal = palettes[state.activeView] || palettes.today;
-        if (prefs.colorPreset && prefs.colorPreset !== 'per-page') {
-          const c1hex = getPresetHex(prefs.colorPreset, prefs).c1;
-          const c2hex = getPresetHex(prefs.colorPreset, prefs).c2;
-          pal = {
-            c1: hexToRgba(c1hex, 0.22),
-            c2: hexToRgba(c2hex, 0.19),
-            p1: hexToRgba(c1hex, 0.48),
-            p2: hexToRgba(c2hex, 0.44)
-          };
-        } else if (prefs.circadianGlow !== false) {
-          const hr = cairoNow().getHours();
-          if (hr >= 5 && hr < 11) pal = { c1: 'rgba(251,191,36,0.22)', c2: 'rgba(56,189,248,0.18)', p1: 'rgba(251,191,36,0.48)', p2: 'rgba(56,189,248,0.42)' };
-          else if (hr >= 11 && hr < 17) pal = { c1: 'rgba(45,212,191,0.20)', c2: 'rgba(99,102,241,0.16)', p1: 'rgba(45,212,191,0.45)', p2: 'rgba(129,140,248,0.42)' };
-        }
         const bgMode = prefs.bgMode || 'mesh';
-        if (bgMode === 'dots') {
-          const step = w < 640 ? 30 : 36;
+        const isLight = state.theme === 'light';
+        const mMult = prefs.motion === 'off' ? 0 : prefs.motion === 'calm' ? 0.45 : prefs.motion === 'vivid' ? 1.8 : 1;
+        const intensity = ((prefs.bgIntensity != null ? prefs.bgIntensity : 115) / 100) * ((prefs.glow != null ? prefs.glow : 100) / 100);
+        const clampA = v => Math.min(1, Math.max(0.05, v * intensity));
+
+        let palHex = palettes[state.activeView] || palettes.today;
+        if (prefs.colorPreset && prefs.colorPreset !== 'per-page') {
+          const ph = getPresetHex(prefs.colorPreset, prefs);
+          palHex = { c1: ph.c1, c2: ph.c2 };
+        }
+
+        if (bgMode === 'solid' || bgMode === 'photo') {
+          requestAnimationFrame(loop);
+          return;
+        }
+
+        // 1. AURORA — Deep Arctic Emerald/Cyan/Violet Northern Lights
+        if (bgMode === 'aurora') {
+          t += 0.012 * mMult;
+          paintSky(isLight ? [[0,'#e0f2fe'],[0.5,'#ccfbf1'],[1,'#ede9fe']] : [[0,'#020c18'],[0.45,'#041f2e'],[1,'#070a1a']]);
           ctx.save();
-          for (let gx = step/2; gx < w; gx += step) {
-            for (let gy = step/2; gy < h; gy += step) {
+          const ribbons = [
+            { y: 0.22, col1: 'rgba(16,185,129,', col2: 'rgba(6,182,212,', amp: 85, freq: 0.0028, spd: 1.0 },
+            { y: 0.44, col1: 'rgba(52,211,153,', col2: 'rgba(99,102,241,', amp: 105, freq: 0.0022, spd: 0.75 },
+            { y: 0.66, col1: 'rgba(139,92,246,', col2: 'rgba(20,184,166,', amp: 90, freq: 0.0032, spd: 1.25 }
+          ];
+          ribbons.forEach((rb, i) => {
+            ctx.beginPath();
+            const baseY = h * rb.y;
+            ctx.moveTo(0, baseY);
+            for (let x = 0; x <= w; x += 24) {
+              const wave = Math.sin(x * rb.freq + t * rb.spd + i * 2.1) * rb.amp + Math.cos(x * 0.0014 - t * 0.6 + i) * 45;
+              ctx.lineTo(x, baseY + wave);
+            }
+            ctx.lineTo(w, baseY + 260); ctx.lineTo(0, baseY + 260); ctx.closePath();
+            const g = ctx.createLinearGradient(0, baseY - rb.amp, 0, baseY + 220);
+            const aTop = isLight ? clampA(0.32) : clampA(0.55);
+            const aMid = isLight ? clampA(0.18) : clampA(0.28);
+            g.addColorStop(0, rb.col1 + '0)');
+            g.addColorStop(0.28, rb.col1 + aTop.toFixed(2) + ')');
+            g.addColorStop(0.65, rb.col2 + aMid.toFixed(2) + ')');
+            g.addColorStop(1, 'rgba(0,0,0,0)');
+            ctx.fillStyle = g;
+            ctx.fill();
+          });
+          // Vertical aurora shimmer curtains
+          for (let i = 0; i < 16; i++) {
+            const rx = ((i * 137 + Math.sin(t * 0.4 + i) * 70) % w + w) % w;
+            const rg = ctx.createLinearGradient(rx, 0, rx, h * 0.7);
+            rg.addColorStop(0, 'rgba(52,211,153,0)');
+            rg.addColorStop(0.45, `rgba(45,212,191,${(isLight ? clampA(0.14) : clampA(0.18)).toFixed(2)})`);
+            rg.addColorStop(1, 'rgba(0,0,0,0)');
+            ctx.fillStyle = rg;
+            ctx.fillRect(rx - 22, 0, 44, h * 0.72);
+          }
+          ctx.restore();
+          requestAnimationFrame(loop);
+          return;
+        }
+
+        // 2. CYBERPUNK 3D GRID — Retro Synthwave Horizon Sun + Scrolling 3D Perspective Grid
+        if (bgMode === 'grid') {
+          t += 0.018 * mMult;
+          const horizon = h * 0.46;
+          paintSky(isLight
+            ? [[0,'#f5d0fe'],[0.45,'#fbcfe8'],[0.48,'#cffafe'],[1,'#e0e7ff']]
+            : [[0,'#09021a'],[0.36,'#240640'],[0.46,'#5b0e4c'],[0.48,'#0a0520'],[1,'#040714']]);
+          ctx.save();
+          // Glowing retro synthwave sun at horizon
+          const sunR = Math.min(w, h) * 0.22;
+          const sg = ctx.createRadialGradient(w * 0.5, horizon, sunR * 0.1, w * 0.5, horizon, sunR * 1.6);
+          sg.addColorStop(0, `rgba(251,191,36,${clampA(0.85).toFixed(2)})`);
+          sg.addColorStop(0.42, `rgba(236,72,153,${clampA(0.65).toFixed(2)})`);
+          sg.addColorStop(0.75, `rgba(139,92,246,${clampA(0.25).toFixed(2)})`);
+          sg.addColorStop(1, 'rgba(0,0,0,0)');
+          ctx.fillStyle = sg;
+          ctx.beginPath(); ctx.arc(w * 0.5, horizon, sunR * 1.6, Math.PI, 0); ctx.fill();
+
+          // Horizon neon laser bar
+          ctx.strokeStyle = `rgba(244,114,182,${clampA(0.9).toFixed(2)})`;
+          ctx.lineWidth = 2.5;
+          ctx.beginPath(); ctx.moveTo(0, horizon); ctx.lineTo(w, horizon); ctx.stroke();
+
+          // 3D Perspective vertical rays below horizon
+          ctx.strokeStyle = isLight ? `rgba(14,116,144,${clampA(0.35).toFixed(2)})` : `rgba(34,211,238,${clampA(0.48).toFixed(2)})`;
+          ctx.lineWidth = 1.25;
+          const cols = 22;
+          for (let i = -cols; i <= cols; i++) {
+            const topX = w * 0.5 + i * (w / 14);
+            const botX = w * 0.5 + i * (w / 2.2);
+            ctx.beginPath(); ctx.moveTo(topX, horizon); ctx.lineTo(botX, h); ctx.stroke();
+          }
+          // 3D Perspective scrolling horizontal lines
+          const rows = 14;
+          for (let r = 0; r < rows; r++) {
+            const p = ((r / rows) + (t * 0.14)) % 1;
+            const y = horizon + Math.pow(p, 2.2) * (h - horizon);
+            ctx.strokeStyle = isLight ? `rgba(192,38,211,${(clampA(0.45) * p).toFixed(2)})` : `rgba(236,72,153,${(clampA(0.7) * (0.25 + p * 0.75)).toFixed(2)})`;
+            ctx.lineWidth = 1 + p * 1.4;
+            ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke();
+          }
+          ctx.restore();
+          requestAnimationFrame(loop);
+          return;
+        }
+
+        // 3. NEON RAIN — Stormy Tokyo Night + Diagonal Cyan/Magenta Streaks + Bottom Neon Glow
+        if (bgMode === 'rain') {
+          t += 0.016 * mMult;
+          paintSky(isLight ? [[0,'#e2e8f0'],[0.6,'#cbd5e1'],[1,'#bae6fd']] : [[0,'#040712'],[0.55,'#0a1026'],[1,'#180929']]);
+          ctx.save();
+          // Wet street reflection glow at bottom
+          const rg1 = ctx.createRadialGradient(w * 0.25, h * 0.96, 10, w * 0.25, h * 0.96, w * 0.45);
+          rg1.addColorStop(0, `rgba(6,182,212,${clampA(0.42).toFixed(2)})`); rg1.addColorStop(1, 'rgba(0,0,0,0)');
+          ctx.fillStyle = rg1; ctx.fillRect(0, h * 0.5, w, h * 0.5);
+          const rg2 = ctx.createRadialGradient(w * 0.78, h * 0.96, 10, w * 0.78, h * 0.96, w * 0.45);
+          rg2.addColorStop(0, `rgba(244,63,94,${clampA(0.38).toFixed(2)})`); rg2.addColorStop(1, 'rgba(0,0,0,0)');
+          ctx.fillStyle = rg2; ctx.fillRect(0, h * 0.5, w, h * 0.5);
+
+          for (const d of rainDrops) {
+            d.y += d.spd * (mMult || 0.2);
+            d.x -= d.spd * 0.16 * (mMult || 0.2);
+            if (d.y > h + 40) { d.y = -40; d.x = Math.random() * (w + 120); }
+            if (d.x < -40) d.x = w + 20;
+            const g = ctx.createLinearGradient(d.x, d.y, d.x - d.len * 0.16, d.y + d.len);
+            const col = d.cyan ? '34,211,238' : '244,114,182';
+            g.addColorStop(0, `rgba(${col},0)`);
+            g.addColorStop(1, `rgba(${col},${clampA(isLight ? 0.55 : 0.78).toFixed(2)})`);
+            ctx.strokeStyle = g;
+            ctx.lineWidth = d.cyan ? 1.8 : 2.2;
+            ctx.beginPath(); ctx.moveTo(d.x, d.y); ctx.lineTo(d.x - d.len * 0.16, d.y + d.len); ctx.stroke();
+          }
+          ctx.restore();
+          requestAnimationFrame(loop);
+          return;
+        }
+
+        // 4. GALAXY & SHOOTING STARS — Deep Cosmos + Milky Way Band + Twinkling Stars + Meteors
+        if (bgMode === 'stars') {
+          t += 0.014 * mMult;
+          paintSky(isLight ? [[0,'#e0e7ff'],[0.5,'#ede9fe'],[1,'#dbeafe']] : [[0,'#020209'],[0.45,'#0b0724'],[1,'#040818']]);
+          ctx.save();
+          // Diagonal Milky Way nebula band
+          ctx.save();
+          ctx.translate(w * 0.5, h * 0.48);
+          ctx.rotate(-0.42);
+          const mw = ctx.createLinearGradient(0, -h * 0.26, 0, h * 0.26);
+          mw.addColorStop(0, 'rgba(0,0,0,0)');
+          mw.addColorStop(0.5, isLight ? `rgba(99,102,241,${clampA(0.22).toFixed(2)})` : `rgba(124,58,237,${clampA(0.30).toFixed(2)})`);
+          mw.addColorStop(1, 'rgba(0,0,0,0)');
+          ctx.fillStyle = mw;
+          ctx.fillRect(-w, -h * 0.26, w * 2, h * 0.52);
+          ctx.restore();
+
+          // Twinkling stars
+          for (const st of stars) {
+            const a = 0.3 + 0.7 * (0.5 + 0.5 * Math.sin(t * st.sp + st.tw));
+            ctx.globalAlpha = clampA(isLight ? a * 0.55 : a);
+            ctx.fillStyle = isLight ? '#4338ca' : st.tint;
+            ctx.beginPath(); ctx.arc(st.x, st.y, st.r, 0, Math.PI * 2); ctx.fill();
+            if (st.r > 2.0) {
+              ctx.strokeStyle = isLight ? 'rgba(67,56,202,0.4)' : 'rgba(255,255,255,0.45)';
+              ctx.lineWidth = 0.8;
+              ctx.beginPath(); ctx.moveTo(st.x - 6, st.y); ctx.lineTo(st.x + 6, st.y);
+              ctx.moveTo(st.x, st.y - 6); ctx.lineTo(st.x, st.y + 6); ctx.stroke();
+            }
+          }
+          // Periodic shooting stars
+          if (mMult > 0 && Math.random() < 0.025 && meteors.length < 3) {
+            meteors.push({ x: Math.random() * w * 0.8 + w * 0.1, y: Math.random() * h * 0.35, vx: 11 + Math.random() * 6, vy: 5 + Math.random() * 3, life: 1 });
+          }
+          for (let i = meteors.length - 1; i >= 0; i--) {
+            const m = meteors[i];
+            m.x += m.vx; m.y += m.vy; m.life -= 0.028;
+            if (m.life <= 0) { meteors.splice(i, 1); continue; }
+            const mg = ctx.createLinearGradient(m.x, m.y, m.x - m.vx * 8, m.y - m.vy * 8);
+            mg.addColorStop(0, `rgba(255,255,255,${m.life.toFixed(2)})`);
+            mg.addColorStop(1, 'rgba(56,189,248,0)');
+            ctx.strokeStyle = mg; ctx.lineWidth = 2.4; ctx.globalAlpha = 1;
+            ctx.beginPath(); ctx.moveTo(m.x, m.y); ctx.lineTo(m.x - m.vx * 8, m.y - m.vy * 8); ctx.stroke();
+          }
+          ctx.restore();
+          requestAnimationFrame(loop);
+          return;
+        }
+
+        // 5. OCEAN WAVES — Deep Marine Backdrop + 7 Layered Glowing Filled Ribbon Waves
+        if (bgMode === 'waves') {
+          t += 0.015 * mMult;
+          paintSky(isLight ? [[0,'#e0f2fe'],[0.5,'#bae6fd'],[1,'#99f6e4']] : [[0,'#020c1b'],[0.5,'#062542'],[1,'#021324']]);
+          ctx.save();
+          const colors = [
+            [14,165,233], [6,182,212], [20,184,166], [56,189,248], [99,102,241], [45,212,191], [2,132,199]
+          ];
+          for (let i = 0; i < 7; i++) {
+            const by = h * (0.20 + i * 0.115);
+            const [r, g, b] = colors[i];
+            ctx.beginPath();
+            ctx.moveTo(0, h);
+            for (let x = 0; x <= w; x += 22) {
+              const y = by + Math.sin(x * (0.0032 + i * 0.0005) + t * (1.0 + i * 0.16) + i * 1.3) * (28 + i * 7)
+                           + Math.cos(x * 0.0018 - t * 0.7 + i) * 14;
+              ctx.lineTo(x, y);
+            }
+            ctx.lineTo(w, h); ctx.closePath();
+            const wg = ctx.createLinearGradient(0, by - 40, 0, by + 220);
+            wg.addColorStop(0, `rgba(${r},${g},${b},${clampA(isLight ? 0.28 : 0.34).toFixed(2)})`);
+            wg.addColorStop(1, `rgba(${r},${g},${b},0.02)`);
+            ctx.fillStyle = wg; ctx.fill();
+
+            // Luminous crest stroke
+            ctx.beginPath();
+            for (let x = 0; x <= w; x += 22) {
+              const y = by + Math.sin(x * (0.0032 + i * 0.0005) + t * (1.0 + i * 0.16) + i * 1.3) * (28 + i * 7)
+                           + Math.cos(x * 0.0018 - t * 0.7 + i) * 14;
+              if (x === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+            }
+            ctx.strokeStyle = `rgba(${r},${g},${b},${clampA(isLight ? 0.65 : 0.78).toFixed(2)})`;
+            ctx.lineWidth = 2.2; ctx.stroke();
+          }
+          ctx.restore();
+          requestAnimationFrame(loop);
+          return;
+        }
+
+        // 6. AI NEURAL NETWORK — Deep Bio-Tech Navy + Bright Glowing Synapses + Interactive Cursor Pull
+        if (bgMode === 'particles') {
+          t += 0.012 * mMult;
+          paintSky(isLight ? [[0,'#f0f9ff'],[1,'#e0e7ff']] : [[0,'#030714'],[0.5,'#09142e'],[1,'#040917']]);
+          ctx.save();
+          for (let i = 0; i < nodes.length; i++) {
+            const o = nodes[i];
+            o.x += o.vx * mMult; o.y += o.vy * mMult;
+            if (o.x < 0 || o.x > w) o.vx *= -1;
+            if (o.y < 0 || o.y > h) o.vy *= -1;
+            const md = Math.hypot(o.x - ptrX, o.y - ptrY);
+            if (md < 180 && md > 1) {
+              ctx.beginPath(); ctx.moveTo(o.x, o.y); ctx.lineTo(ptrX, ptrY);
+              ctx.strokeStyle = hexToRgba(palHex.c2, clampA((1 - md / 180) * 0.7));
+              ctx.lineWidth = 1.6; ctx.stroke();
+            }
+            for (let j = i + 1; j < nodes.length; j++) {
+              const o2 = nodes[j];
+              const dist = Math.hypot(o.x - o2.x, o.y - o2.y);
+              if (dist < 175) {
+                ctx.beginPath(); ctx.moveTo(o.x, o.y); ctx.lineTo(o2.x, o2.y);
+                ctx.strokeStyle = hexToRgba(palHex.c1, clampA((1 - dist / 175) * 0.52));
+                ctx.lineWidth = 1.3; ctx.stroke();
+              }
+            }
+            // Glowing node halo
+            const ng = ctx.createRadialGradient(o.x, o.y, 0.5, o.x, o.y, o.r * 4.5);
+            const col = o.alt ? palHex.c1 : palHex.c2;
+            ng.addColorStop(0, hexToRgba(col, clampA(0.95)));
+            ng.addColorStop(1, 'rgba(0,0,0,0)');
+            ctx.fillStyle = ng;
+            ctx.beginPath(); ctx.arc(o.x, o.y, o.r * 4.5, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = '#ffffff';
+            ctx.beginPath(); ctx.arc(o.x, o.y, o.r * 0.85, 0, Math.PI * 2); ctx.fill();
+          }
+          ctx.restore();
+          requestAnimationFrame(loop);
+          return;
+        }
+
+        // 7. CINEMATIC BOKEH — Warm Studio Velvet + Large Lush Soft-Focus Lens Circles
+        if (bgMode === 'bokeh') {
+          t += 0.01 * mMult;
+          paintSky(isLight ? [[0,'#fef3c7'],[0.5,'#fce7f3'],[1,'#ede9fe']] : [[0,'#170914'],[0.5,'#120c22'],[1,'#090a14']]);
+          ctx.save();
+          const bCols = ['251,191,36', '244,114,182', '168,85,247'];
+          for (const b of bokehOrbs) {
+            b.x += b.vx * mMult; b.y += b.vy * mMult;
+            if (b.y < -b.r) b.y = h + b.r;
+            if (b.x < -b.r) b.x = w + b.r;
+            if (b.x > w + b.r) b.x = -b.r;
+            const pulse = 0.82 + 0.18 * Math.sin(t * 1.4 + b.phase);
+            const col = bCols[b.hue];
+            const g = ctx.createRadialGradient(b.x, b.y, b.r * 0.1, b.x, b.y, b.r);
+            g.addColorStop(0, `rgba(${col},${clampA(0.28 * pulse).toFixed(2)})`);
+            g.addColorStop(0.78, `rgba(${col},${clampA(0.18 * pulse).toFixed(2)})`);
+            g.addColorStop(0.95, `rgba(${col},${clampA(0.42 * pulse).toFixed(2)})`);
+            g.addColorStop(1, 'rgba(0,0,0,0)');
+            ctx.fillStyle = g;
+            ctx.beginPath(); ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2); ctx.fill();
+          }
+          ctx.restore();
+          requestAnimationFrame(loop);
+          return;
+        }
+
+        // 8. INTERACTIVE DOT MATRIX — Architectural Studio Grid + Moving Wave Ripples + Cursor Spotlight
+        if (bgMode === 'dots') {
+          t += 0.022 * mMult;
+          paintSky(isLight ? [[0,'#f8fafc'],[1,'#e2e8f0']] : [[0,'#060913'],[1,'#0d1428']]);
+          ctx.save();
+          const step = w < 640 ? 26 : 32;
+          for (let gx = step / 2; gx < w; gx += step) {
+            for (let gy = step / 2; gy < h; gy += step) {
               const dist = Math.hypot(gx - ptrX, gy - ptrY);
-              const near = Math.max(0, 1 - dist / 140);
+              const near = Math.max(0, 1 - dist / 200);
+              const wave = 0.5 + 0.5 * Math.sin(gx * 0.012 + gy * 0.012 - t * 1.6);
+              const rad = 1.4 + wave * 1.6 + near * 3.8;
               ctx.beginPath();
-              ctx.arc(gx, gy, 1.15 + near * 2.4, 0, Math.PI * 2);
-              ctx.fillStyle = near > 0.05 ? pal.p1 : (state.theme === 'light' ? 'rgba(15,23,42,0.10)' : 'rgba(255,255,255,0.09)');
+              ctx.arc(gx, gy, rad, 0, Math.PI * 2);
+              if (near > 0.08) {
+                ctx.fillStyle = hexToRgba(palHex.c2, clampA(0.45 + near * 0.55));
+              } else {
+                ctx.fillStyle = hexToRgba(palHex.c1, clampA((isLight ? 0.22 : 0.18) + wave * 0.34));
+              }
               ctx.fill();
             }
           }
@@ -4102,65 +4981,28 @@
           requestAnimationFrame(loop);
           return;
         }
-        if (bgMode === 'stars') {
-          const motionMultS = prefs.motion === 'off' ? 0 : prefs.motion === 'calm' ? 0.45 : prefs.motion === 'vivid' ? 1.9 : 1;
-          t += 0.012 * motionMultS;
-          ctx.save();
-          for (const st of stars) {
-            const a = 0.25 + 0.6 * (0.5 + 0.5 * Math.sin(t * 2 + st.tw));
-            ctx.beginPath();
-            ctx.arc(st.x * w, st.y * h, st.r, 0, Math.PI * 2);
-            ctx.fillStyle = state.theme === 'light' ? `rgba(99,102,241,${(a*0.35).toFixed(2)})` : `rgba(226,232,240,${a.toFixed(2)})`;
-            ctx.fill();
-          }
-          ctx.restore();
-          requestAnimationFrame(loop);
-          return;
-        }
-        const motionMult = prefs.motion === 'off' ? 0 : prefs.motion === 'calm' ? 0.45 : prefs.motion === 'vivid' ? 1.9 : 1;
-        const glowMult = (prefs.glow != null ? prefs.glow : 100) / 100;
-        const isLight = state.theme === 'light';
-        t += 0.009 * motionMult;
 
-        // Dual sweeping atmospheric glows
-        const x1 = w * 0.25 + Math.sin(t * 0.7) * (w * 0.14);
-        const y1 = h * 0.20 + Math.cos(t * 0.5) * (h * 0.08);
-        const g1 = ctx.createRadialGradient(x1, y1, 20, x1, y1, Math.max(w, h) * 0.52);
-        g1.addColorStop(0, isLight ? pal.c1.replace(/0\.\d+\)/, '0.11)') : pal.c1);
-        g1.addColorStop(1, 'rgba(0,0,0,0)');
-        ctx.save(); ctx.globalAlpha = Math.min(1.5, glowMult); ctx.fillStyle = g1; ctx.fillRect(0, 0, w, h); ctx.restore();
-
-        const x2 = w * 0.78 + Math.cos(t * 0.6) * (w * 0.14);
-        const y2 = h * 0.72 + Math.sin(t * 0.55) * (h * 0.10);
-        const g2 = ctx.createRadialGradient(x2, y2, 20, x2, y2, Math.max(w, h) * 0.48);
-        g2.addColorStop(0, isLight ? pal.c2.replace(/0\.\d+\)/, '0.10)') : pal.c2);
-        g2.addColorStop(1, 'rgba(0,0,0,0)');
-        ctx.save(); ctx.globalAlpha = Math.min(1.5, glowMult); ctx.fillStyle = g2; ctx.fillRect(0, 0, w, h); ctx.restore();
-
-        // #11 3rd Liquid Mesh Gradient Harmonic Blob
-        const x3 = w * 0.52 + Math.sin(t * 0.45 + 1.8) * (w * 0.22);
-        const y3 = h * 0.48 + Math.cos(t * 0.38 + 0.9) * (h * 0.16);
-        const g3 = ctx.createRadialGradient(x3, y3, 10, x3, y3, Math.max(w, h) * 0.42);
-        g3.addColorStop(0, isLight ? pal.c1.replace(/0\.\d+\)/, '0.07)') : pal.c1.replace(/0\.\d+\)/, '0.13)'));
-        g3.addColorStop(1, 'rgba(0,0,0,0)');
-        ctx.save(); ctx.globalAlpha = Math.min(1.4, glowMult); ctx.fillStyle = g3; ctx.fillRect(0, 0, w, h); ctx.restore();
-
-        // Luminous drifting particles in page's dual palette
-        orbs.forEach(o => {
-          if (!prefersReduced) {
-            o.x += (o.vx + Math.sin(t + o.phase) * 0.18) * motionMult; o.y += o.vy * motionMult;
-            if (o.y < -12) { o.y = h + 12; o.x = Math.random() * w; }
-            if (o.x < -12) o.x = w + 12; if (o.x > w + 12) o.x = -12;
-          }
-          ctx.beginPath(); ctx.arc(o.x, o.y, o.r, 0, Math.PI * 2);
-          ctx.fillStyle = o.alt ? pal.p1 : pal.p2;
-          ctx.fill();
+        // 9. MESH (Default) — Vivid Drifting Studio Color Nebula
+        t += 0.01 * mMult;
+        paintSky(isLight ? [[0,'#f8fafc'],[1,'#eef2ff']] : [[0,'#060915'],[0.5,'#0b0f24'],[1,'#060812']]);
+        ctx.save();
+        const blobs = [
+          { x: w * 0.22 + Math.sin(t * 0.7) * w * 0.16, y: h * 0.22 + Math.cos(t * 0.5) * h * 0.12, r: Math.max(w, h) * 0.52, col: palHex.c1, a: isLight ? 0.24 : 0.42 },
+          { x: w * 0.78 + Math.cos(t * 0.6) * w * 0.16, y: h * 0.72 + Math.sin(t * 0.55) * h * 0.14, r: Math.max(w, h) * 0.50, col: palHex.c2, a: isLight ? 0.22 : 0.38 },
+          { x: w * 0.52 + Math.sin(t * 0.45 + 2) * w * 0.18, y: h * 0.52 + Math.cos(t * 0.65) * h * 0.14, r: Math.max(w, h) * 0.38, col: palHex.c1, a: isLight ? 0.14 : 0.22 }
+        ];
+        blobs.forEach(bl => {
+          const g = ctx.createRadialGradient(bl.x, bl.y, 10, bl.x, bl.y, bl.r);
+          g.addColorStop(0, hexToRgba(bl.col, clampA(bl.a)));
+          g.addColorStop(1, 'rgba(0,0,0,0)');
+          ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
         });
-
-        if (!prefersReduced) requestAnimationFrame(loop);
+        ctx.restore();
+        requestAnimationFrame(loop);
       }
       loop();
     }
+
 
     // =========================================================================
     // 13. NAVIGATION, HUD & BOOTSTRAP
@@ -5558,6 +6400,741 @@
         b.style.color = a ? 'var(--accent)' : 'var(--text-primary)';
       });
     };
+
+    // =========================================================================
+    // FULL-SITE BACKGROUND STUDIO HELPERS (10 LIVE MODES + WALLPAPER + DIM/BLUR)
+    // =========================================================================
+    function uploadSiteBg(input) {
+      const file = input.files && input.files[0]; if (!file) return;
+      compressImageDataUrl(file, 1440, 0.78, url => {
+        state.prefs.siteBgCustom = url;
+        state.prefs.siteBgPreset = 'custom';
+        state.prefs.bgMode = 'photo';
+        saveState(); applyCustomPrefs();
+        toast('تم تطبيق خلفية الموقع — وتقدر تسحب ألوانها بزرار "ألوان صورتك" ✦', 'ok');
+      });
+    }
+    function setSiteBgPreset(preset) {
+      state.prefs.siteBgPreset = preset;
+      state.prefs.bgMode = 'photo';
+      saveState(); applyCustomPrefs();
+    }
+    function setBgDim(v) { state.prefs.bgDim = Number(v); saveState(); applyCustomPrefs(); }
+    function setBgIntensity(v) { state.prefs.bgIntensity = Number(v); saveState(); applyCustomPrefs(); }
+    function setBgBlur(v) { state.prefs.bgBlur = Number(v); saveState(); applyCustomPrefs(); }
+
+    const _origApplyBgStudio = applyCustomPrefs;
+    applyCustomPrefs = function() {
+      _origApplyBgStudio();
+      const p = state.prefs || freshState().prefs;
+      const mode = p.bgMode || 'mesh';
+      ['mesh','aurora','particles','dots','stars','waves','bokeh','rain','grid','solid','photo'].forEach(k => {
+        const b = document.getElementById('bgm-' + k); if (!b) return;
+        const a = mode === k;
+        b.style.background = a ? 'var(--accent-soft)' : 'var(--bg-elev)';
+        b.style.borderColor = a ? 'var(--accent)' : 'var(--border-subtle)';
+        b.style.color = a ? 'var(--accent)' : 'var(--text-primary)';
+      });
+      const dim = p.bgDim != null ? p.bgDim : 45;
+      const blur = p.bgBlur != null ? p.bgBlur : 2;
+      const inten = p.bgIntensity != null ? p.bgIntensity : 115;
+      const ds = document.getElementById('bgDimSlider'), dl = document.getElementById('bgDimValLabel');
+      const bs = document.getElementById('bgBlurSlider'), bl = document.getElementById('bgBlurValLabel');
+      const ins = document.getElementById('bgIntensitySlider'), inl = document.getElementById('bgIntensityValLabel');
+      if (ds) ds.value = dim; if (dl) dl.textContent = dim + '%';
+      if (bs) bs.value = blur; if (bl) bl.textContent = blur + 'px';
+      if (ins) ins.value = inten; if (inl) inl.textContent = inten + '%';
+      const amb = document.getElementById('ambientCanvas');
+      if (amb) amb.style.filter = (mode !== 'photo' && blur > 0) ? `blur(${Math.min(12, blur)}px)` : 'none';
+      ['berlin','desk','gym'].forEach(pk => {
+        const pb = document.getElementById('bgm-photo-' + pk); if (!pb) return;
+        const pa = mode === 'photo' && p.siteBgPreset === pk;
+        pb.style.background = pa ? 'var(--accent-soft)' : 'var(--bg-elev)';
+        pb.style.borderColor = pa ? 'var(--accent)' : 'var(--border-subtle)';
+        pb.style.color = pa ? 'var(--accent)' : 'var(--text-primary)';
+      });
+
+      const bgEl = document.getElementById('siteCustomBg');
+      const dimEl = document.getElementById('siteCustomBgDim');
+      if (bgEl && dimEl) {
+        if (mode === 'photo') {
+          let url = '';
+          if (p.siteBgPreset && p.siteBgPreset !== 'custom') {
+            const map = { berlin: 'v_berlin', desk: 'v_desk', gym: 'v_gym' };
+            const vid = map[p.siteBgPreset];
+            const item = (typeof VISION_DEFAULTS !== 'undefined') ? VISION_DEFAULTS.find(x => x.id === vid) : null;
+            url = (state.customVisionImgs && state.customVisionImgs[vid]) || (item ? item.img : '');
+          } else {
+            url = p.siteBgCustom || '';
+          }
+          if (url) {
+            bgEl.style.backgroundImage = `url('${url}')`;
+            bgEl.style.filter = `blur(${blur}px)`;
+            bgEl.style.display = 'block';
+            dimEl.style.opacity = String(dim / 100);
+            dimEl.style.display = 'block';
+          } else {
+            bgEl.style.display = 'none'; dimEl.style.display = 'none';
+          }
+        } else {
+          bgEl.style.display = 'none'; dimEl.style.display = 'none';
+        }
+      }
+    };
+
+    
+    // =========================================================================
+    // ROUND 4 ULTIMATE STUDIO ENGINE (20 Features)
+    // =========================================================================
+    const R4_DEFAULTS = {
+      heroLayout: 'orbital',
+      heroClockMode: 'greeting',
+      customHeroQuote: '',
+      navStyle: 'top',
+      iosBarStyle: 'glass',
+      borderFx: 'spotlight',
+      numStyle: 'default',
+      completeFx: 'sparks',
+      cursorAura: 'off',
+      tabAnim: 'slide',
+      scrollStyle: 'accent',
+      showHdrBg: true,
+      showHdrZen: true,
+      splashIntro: false,
+      todayOrder: ['hero', 'spotlight', 'habits', 'top3', 'gym', 'vitals'],
+      todayHidden: {}
+    };
+
+    function getR4() {
+      state.prefs = state.prefs || freshState().prefs;
+      for (const k in R4_DEFAULTS) {
+        if (state.prefs[k] === undefined) state.prefs[k] = JSON.parse(JSON.stringify(R4_DEFAULTS[k]));
+      }
+      return state.prefs;
+    }
+
+    function setR4Pref(k, v) {
+      getR4()[k] = v;
+      saveState();
+      applyCustomPrefs();
+      if (['heroLayout','heroClockMode','customHeroQuote','todayOrder','todayHidden'].includes(k) && state.activeView === 'today') {
+        renderAll();
+      }
+    }
+
+    // #9: 6 One-Click Complete Studio Scenes
+    const STUDIO_SCENES = {
+      tokyo:  { bgMode: 'rain',      colorPreset: 'cyber',  habitCardStyle: 'neon',      cardSurface: 'glass',     glassBlur: 18, borderFx: 'neon',      numStyle: 'neon',     completeFx: 'wave',     bgIntensity: 130, label: 'Tokyo Rain 🌧️' },
+      berlin: { bgMode: 'photo',     siteBgPreset: 'berlin', bgDim: 48, bgBlur: 3, colorPreset: 'obsidian', habitCardStyle: 'glassgrad', cardSurface: 'glass', glassBlur: 16, borderFx: 'spotlight', numStyle: 'gradient', completeFx: 'sparks', label: 'Berlin Midnight 🏛️' },
+      cyber:  { bgMode: 'grid',      colorPreset: 'cyber',  habitCardStyle: 'bento',     cardSurface: 'glass',     glassBlur: 14, borderFx: 'gradient',  numStyle: 'digital',  completeFx: 'wave',     bgIntensity: 125, label: 'Cyber Bio-Lab 🧬' },
+      ocean:  { bgMode: 'waves',     colorPreset: 'nord',   habitCardStyle: 'topstripe', cardSurface: 'glass',     glassBlur: 16, borderFx: 'spotlight', numStyle: 'gradient', completeFx: 'pulse',    bgIntensity: 120, label: 'Deep Ocean 🌊' },
+      oled:   { bgMode: 'solid',     colorPreset: 'oled',   habitCardStyle: 'ultraclean',cardSurface: 'matte',     glassBlur: 0,  borderFx: 'minimal',   numStyle: 'default',  completeFx: 'pulse',    bgIntensity: 100, label: 'Minimal OLED 🖤' },
+      golden: { bgMode: 'bokeh',     colorPreset: 'amber',  habitCardStyle: 'classic',   cardSurface: 'glass',     glassBlur: 18, borderFx: 'spotlight', numStyle: 'gradient', completeFx: 'sparks',   bgIntensity: 125, label: 'Golden Hour ✨' }
+    };
+    function applyStudioScene(id) {
+      const sc = STUDIO_SCENES[id]; if (!sc) return;
+      const p = getR4();
+      Object.keys(sc).forEach(k => { if (k !== 'label') p[k] = sc[k]; });
+      saveState(); applyCustomPrefs(); renderAll();
+      toast('تم تفعيل مشهد: ' + sc.label, 'ok');
+    }
+
+    // #17: Quick Random Background cycle
+    const BG_CYCLE_LIST = ['mesh','aurora','grid','rain','stars','waves','particles','bokeh','dots'];
+    function cycleRandomBg() {
+      const p = getR4();
+      const idx = BG_CYCLE_LIST.indexOf(p.bgMode || 'mesh');
+      const next = BG_CYCLE_LIST[(idx + 1) % BG_CYCLE_LIST.length];
+      setBgMode(next);
+      toast('تم تغيير الخلفية إلى: ' + next, 'ok');
+    }
+
+    // #4: Completion Effects Engine
+    function fireCompletionEffect(x, y, big) {
+      const mode = getR4().completeFx || 'sparks';
+      if (mode === 'none') return;
+      const cx = x || window.innerWidth * 0.5;
+      const cy = y || window.innerHeight * 0.45;
+      if (mode === 'wave' || mode === 'pulse') {
+        const w = document.createElement('div');
+        w.className = 'r4-wave-ring';
+        w.style.left = cx + 'px'; w.style.top = cy + 'px';
+        if (mode === 'pulse') { w.style.borderWidth = '1.5px'; w.style.opacity = '0.55'; }
+        document.body.appendChild(w);
+        setTimeout(() => w.remove(), 700);
+        return;
+      }
+      const colors = mode === 'confetti'
+        ? ['#f5c451','#38bdf8','#34d399','#f472b6','#a78bfa','#fb923c']
+        : ['#f5c451','#fde68a','#fbbf24','#ffffff'];
+      const count = big ? 36 : 16;
+      for (let i = 0; i < count; i++) {
+        const el = document.createElement('div');
+        el.className = 'r4-particle';
+        const ang = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.4;
+        const dist = (big ? 90 : 48) + Math.random() * (big ? 90 : 52);
+        el.style.left = cx + 'px'; el.style.top = cy + 'px';
+        el.style.width = (mode === 'confetti' ? 7 : 5) + 'px';
+        el.style.height = (mode === 'confetti' ? 4 : 5) + 'px';
+        el.style.background = colors[i % colors.length];
+        el.style.setProperty('--dx', (Math.cos(ang) * dist).toFixed(1) + 'px');
+        el.style.setProperty('--dy', (Math.sin(ang) * dist).toFixed(1) + 'px');
+        document.body.appendChild(el);
+        setTimeout(() => el.remove(), 760);
+      }
+    }
+
+    // Hook toggleHabit to trigger Completion Effect
+    let _lastClickX = 0, _lastClickY = 0;
+    window.addEventListener('pointerdown', e => { _lastClickX = e.clientX; _lastClickY = e.clientY; }, { passive: true });
+    const _origToggleHabitR4 = toggleHabit;
+    toggleHabit = function(id) {
+      const tk = todayKey();
+      const wasDone = isDone(id, tk);
+      _origToggleHabitR4(id);
+      if (!wasDone && isDone(id, tk)) {
+        const allDone = state.habits.length > 0 && state.habits.every(h => isDone(h.id, tk));
+        fireCompletionEffect(_lastClickX, _lastClickY, allDone);
+      }
+    };
+
+    // #6 Spotlight Mouse Tracking + #12 Interactive Cursor Aura
+    let _lastStarTs = 0;
+    window.addEventListener('pointermove', e => {
+      const p = getR4();
+      if (p.borderFx === 'spotlight') {
+        const card = e.target && e.target.closest ? e.target.closest('.studio-card, .studio-panel, .habit-card') : null;
+        if (card) {
+          const r = card.getBoundingClientRect();
+          card.style.setProperty('--mx', (e.clientX - r.left) + 'px');
+          card.style.setProperty('--my', (e.clientY - r.top) + 'px');
+        }
+      }
+      const aura = document.getElementById('cursorAuraEl');
+      if (aura && (p.cursorAura === 'glow' || p.cursorAura === 'ring')) {
+        aura.style.opacity = '1';
+        aura.style.left = e.clientX + 'px';
+        aura.style.top = e.clientY + 'px';
+      } else if (p.cursorAura === 'stars' && Date.now() - _lastStarTs > 45) {
+        _lastStarTs = Date.now();
+        const st = document.createElement('div');
+        st.className = 'r4-particle';
+        st.style.left = e.clientX + 'px'; st.style.top = e.clientY + 'px';
+        st.style.width = '4px'; st.style.height = '4px';
+        st.style.background = 'var(--accent)';
+        st.style.setProperty('--dx', ((Math.random() - 0.5) * 26) + 'px');
+        st.style.setProperty('--dy', (10 + Math.random() * 18) + 'px');
+        document.body.appendChild(st);
+        setTimeout(() => st.remove(), 650);
+      }
+    }, { passive: true });
+
+    // #23 Quick Studio Splash Intro
+    function playSplashIntro(force) {
+      const sp = document.getElementById('studioSplash'); if (!sp) return;
+      if (!force && !getR4().splashIntro) return;
+      sp.classList.remove('fade-out');
+      sp.classList.add('show');
+      if (typeof lucide !== 'undefined') lucide.createIcons();
+      setTimeout(() => {
+        sp.classList.add('fade-out');
+        setTimeout(() => sp.classList.remove('show', 'fade-out'), 380);
+      }, 650);
+    }
+
+    // #10 Today Page Layout Builder
+    const TODAY_SEC_LABELS = {
+      hero: 'الهيرو والملخص',
+      spotlight: 'الخطوة الجاية (Spotlight)',
+      habits: 'عادات اليوم',
+      top3: 'أهم 3 مهام (Top 3)',
+      gym: 'جدول الجيم والتمرين',
+      vitals: 'المية والنوم'
+    };
+    function renderTodayLayoutBuilder() {
+      const box = document.getElementById('todayLayoutBuilderList'); if (!box) return;
+      const p = getR4();
+      const order = Array.isArray(p.todayOrder) && p.todayOrder.length ? p.todayOrder : R4_DEFAULTS.todayOrder;
+      const hid = p.todayHidden || {};
+      box.innerHTML = order.map((k, idx) => `
+        <div class="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg border" style="background: var(--bg-elev); border-color: var(--border-subtle); opacity: ${hid[k] ? '0.5' : '1'};">
+          <span class="font-bold truncate">${TODAY_SEC_LABELS[k] || k}</span>
+          <div class="flex items-center gap-1 shrink-0">
+            <button onclick="moveTodaySection('${k}', -1)" ${idx === 0 ? 'disabled' : ''} class="px-1.5 py-0.5 rounded bg-white/5 hover:bg-white/15 disabled:opacity-30">↑</button>
+            <button onclick="moveTodaySection('${k}', 1)" ${idx === order.length - 1 ? 'disabled' : ''} class="px-1.5 py-0.5 rounded bg-white/5 hover:bg-white/15 disabled:opacity-30">↓</button>
+            <button onclick="toggleTodaySection('${k}')" class="px-1.5 py-0.5 rounded ${hid[k] ? 'bg-rose-500/20 text-rose-300' : 'bg-emerald-500/20 text-emerald-300'}">${hid[k] ? 'مخفي' : 'ظاهر'}</button>
+          </div>
+        </div>
+      `).join('');
+    }
+    function moveTodaySection(key, dir) {
+      const p = getR4();
+      const arr = [...(p.todayOrder || R4_DEFAULTS.todayOrder)];
+      const i = arr.indexOf(key);
+      if (i < 0 || i + dir < 0 || i + dir >= arr.length) return;
+      [arr[i], arr[i + dir]] = [arr[i + dir], arr[i]];
+      p.todayOrder = arr;
+      saveState(); renderTodayLayoutBuilder(); if (state.activeView === 'today') renderAll();
+    }
+    function toggleTodaySection(key) {
+      const p = getR4();
+      p.todayHidden = p.todayHidden || {};
+      p.todayHidden[key] = !p.todayHidden[key];
+      saveState(); renderTodayLayoutBuilder(); if (state.activeView === 'today') renderAll();
+    }
+    function resetTodayLayout() {
+      const p = getR4();
+      p.todayOrder = [...R4_DEFAULTS.todayOrder];
+      p.todayHidden = {};
+      saveState(); renderTodayLayoutBuilder(); if (state.activeView === 'today') renderAll();
+      toast('تم إرجاع ترتيب صفحة اليوم الافتراضي', 'ok');
+    }
+
+    // #1 + #8 + #10 Post-process Today DOM cleanly
+    function enhanceTodayDOM() {
+      if (state.activeView !== 'today') return;
+      const main = document.getElementById('appMain'); if (!main) return;
+      const p = getR4();
+
+      // Tag Hero elements for #1 Hero Layout Studio
+      const hero = main.querySelector('.studio-panel');
+      if (hero && !hero.classList.contains('today-hero-panel')) {
+        hero.classList.add('today-hero-panel');
+        hero.setAttribute('data-today-sec', 'hero');
+        const h1 = hero.querySelector('h1');
+        if (h1) {
+          const mode = p.heroClockMode || 'greeting';
+          if (mode === 'hidden') h1.style.display = 'none';
+          else if (mode === 'custom' && p.customHeroQuote && p.customHeroQuote.trim()) {
+            h1.textContent = p.customHeroQuote.trim();
+          } else if (mode === 'clock' || mode === 'remaining') {
+            h1.id = 'heroLiveClockHeading';
+            updateHeroLiveClock();
+          }
+        }
+        const ring = hero.querySelector('svg');
+        if (ring && ring.parentElement) {
+          const col = ring.closest('.flex-col, .shrink-0') || ring.parentElement;
+          if (col && col !== hero) col.classList.add('hero-orbital-col');
+        }
+        const kpiGrid = hero.querySelector('.grid');
+        if (kpiGrid) kpiGrid.classList.add('hero-kpi-grid');
+      }
+
+      // Tag sections by recognizable text/IDs for #10 Page Layout Builder
+      const children = Array.from(main.children);
+      children.forEach(el => {
+        if (el.getAttribute('data-today-sec')) return;
+        const txt = el.textContent || '';
+        if (txt.includes('الخطوة الجاية') || txt.includes('أقوى خطوة دلوقتي')) el.setAttribute('data-today-sec', 'spotlight');
+        else if (txt.includes('عادات اليوم') || el.querySelector('.habit-card')) el.setAttribute('data-today-sec', 'habits');
+        else if (txt.includes('أهم 3 مهام') || txt.includes('Top 3')) el.setAttribute('data-today-sec', 'top3');
+        else if (txt.includes('جدول الجيم') || txt.includes('Push / Pull')) el.setAttribute('data-today-sec', 'gym');
+        else if (txt.includes('المية') || txt.includes('النوم')) el.setAttribute('data-today-sec', 'vitals');
+      });
+
+      // Apply order & visibility
+      const order = p.todayOrder || R4_DEFAULTS.todayOrder;
+      const hid = p.todayHidden || {};
+      const secMap = {};
+      Array.from(main.children).forEach(el => {
+        const s = el.getAttribute('data-today-sec');
+        if (s) {
+          secMap[s] = el;
+          el.style.display = hid[s] ? 'none' : '';
+        }
+      });
+      order.forEach(k => { if (secMap[k]) main.appendChild(secMap[k]); });
+    }
+
+    function updateHeroLiveClock() {
+      const el = document.getElementById('heroLiveClockHeading'); if (!el) return;
+      const mode = getR4().heroClockMode || 'greeting';
+      const now = cairoNow();
+      if (mode === 'clock') {
+        const hh = String(now.getHours()).padStart(2, '0');
+        const mm = String(now.getMinutes()).padStart(2, '0');
+        const ss = String(now.getSeconds()).padStart(2, '0');
+        el.innerHTML = `<span class="font-en tracking-wider">${hh}:${mm}<span class="opacity-60 text-xl sm:text-2xl">:${ss}</span></span>`;
+      } else if (mode === 'remaining') {
+        const minsLeft = (23 - now.getHours()) * 60 + (59 - now.getMinutes());
+        const hl = Math.floor(minsLeft / 60), ml = minsLeft % 60;
+        el.innerHTML = `باقي <span class="font-en" style="color: var(--accent);">${hl}س ${ml}د</span> في اليوم`;
+      }
+    }
+    setInterval(updateHeroLiveClock, 1000);
+
+    // #5 Custom Habit Icons + Reorder Habits
+    const HABIT_ICONS = ['flame','code-2','book-open','dumbbell','brain','moon','sun','languages','target','zap','heart','coffee','laptop','music','shield','sparkles'];
+    function moveHabit(idx, dir) {
+      if (idx + dir < 0 || idx + dir >= state.habits.length) return;
+      [state.habits[idx], state.habits[idx + dir]] = [state.habits[idx + dir], state.habits[idx]];
+      saveState(); renderAll(); openEditHabitsModal();
+    }
+    function changeHabitIcon(idx, icon) {
+      if (!state.habits[idx]) return;
+      state.habits[idx].icon = icon;
+      saveState(); renderAll(); openEditHabitsModal();
+    }
+    const _origOpenEditHabits = openEditHabitsModal;
+    openEditHabitsModal = function() {
+      _origOpenEditHabits();
+      // Enhance each habit row in modal with Up/Down reorder + Icon picker
+      const modal = document.getElementById('modalBody'); if (!modal) return;
+      const rowEls = modal.querySelectorAll('.space-y-2\\.5 > div.p-3');
+      rowEls.forEach((row, i) => {
+        const h = state.habits[i]; if (!h) return;
+        const bar = document.createElement('div');
+        bar.className = 'flex flex-wrap items-center justify-between gap-2 pt-1.5 border-t';
+        bar.style.borderColor = 'var(--border-subtle)';
+        const curIc = h.icon || 'check-circle-2';
+        bar.innerHTML = `
+          <div class="flex flex-wrap items-center gap-1">
+            ${HABIT_ICONS.map(ic => `<button onclick="changeHabitIcon(${i},'${ic}')" class="p-1 rounded-md border transition ${curIc === ic ? 'border-amber-400 bg-amber-500/20 text-amber-300' : 'border-transparent hover:bg-white/10 text-white/60'}" title="${ic}"><i data-lucide="${ic}" class="w-3.5 h-3.5"></i></button>`).join('')}
+          </div>
+          <div class="flex items-center gap-1 shrink-0">
+            <button onclick="moveHabit(${i}, -1)" ${i === 0 ? 'disabled' : ''} class="px-2 py-0.5 rounded bg-white/10 hover:bg-white/20 text-[11px] disabled:opacity-30">↑</button>
+            <button onclick="moveHabit(${i}, 1)" ${i === state.habits.length - 1 ? 'disabled' : ''} class="px-2 py-0.5 rounded bg-white/10 hover:bg-white/20 text-[11px] disabled:opacity-30">↓</button>
+          </div>
+        `;
+        row.appendChild(bar);
+      });
+      if (typeof lucide !== 'undefined') lucide.createIcons();
+    };
+
+    // #13 Focus Micro-Checklist
+    function getFocusMicroTasks() {
+      state.focusMicroTasks = state.focusMicroTasks || [];
+      return state.focusMicroTasks;
+    }
+    function renderFocusMicroTasks() {
+      const list = document.getElementById('focusMicroList');
+      const cnt = document.getElementById('focusMicroCount');
+      if (!list) return;
+      const tasks = getFocusMicroTasks();
+      const done = tasks.filter(x => x.done).length;
+      if (cnt) cnt.textContent = `${done}/${tasks.length}`;
+      if (!tasks.length) {
+        list.innerHTML = '<div class="text-[10px] text-white/45">مفيش خطوات لسه — اكتب أول خطوة فوق.</div>';
+        return;
+      }
+      list.innerHTML = tasks.map((t, i) => `
+        <div class="flex items-center justify-between gap-2 bg-black/30 rounded-lg px-2 py-1">
+          <label class="flex items-center gap-2 cursor-pointer flex-1 min-w-0">
+            <input type="checkbox" ${t.done ? 'checked' : ''} onchange="toggleFocusMicroTask(${i})" class="accent-emerald-400" />
+            <span class="truncate text-[11px] ${t.done ? 'line-through text-white/45' : 'text-white/90'}">${esc(t.text)}</span>
+          </label>
+          <button onclick="deleteFocusMicroTask(${i})" class="text-rose-400/80 hover:text-rose-300 text-[10px] px-1">✕</button>
+        </div>
+      `).join('');
+    }
+    function addFocusMicroTask() {
+      const inp = document.getElementById('focusMicroInput'); if (!inp) return;
+      const txt = inp.value.trim(); if (!txt) return;
+      getFocusMicroTasks().push({ text: txt, done: false });
+      inp.value = '';
+      saveState(); renderFocusMicroTasks();
+    }
+    function toggleFocusMicroTask(i) {
+      const t = getFocusMicroTasks()[i]; if (!t) return;
+      t.done = !t.done; saveState(); renderFocusMicroTasks();
+    }
+    function deleteFocusMicroTask(i) {
+      getFocusMicroTasks().splice(i, 1); saveState(); renderFocusMicroTasks();
+    }
+
+    // #14 Auto-Cycle Pomodoro Rounds
+    const pomoCycle = { mode: 'off', focusMin: 25, breakMin: 5, totalRounds: 4, currentRound: 1, phase: 'focus' };
+    function setPomoCycle(mode) {
+      pomoCycle.mode = mode;
+      pomoCycle.currentRound = 1;
+      pomoCycle.phase = 'focus';
+      if (mode === '25-5')  { pomoCycle.focusMin = 25; pomoCycle.breakMin = 5;  pomoCycle.totalRounds = 4; }
+      if (mode === '45-10') { pomoCycle.focusMin = 45; pomoCycle.breakMin = 10; pomoCycle.totalRounds = 4; }
+      if (mode === '50-10') { pomoCycle.focusMin = 50; pomoCycle.breakMin = 10; pomoCycle.totalRounds = 3; }
+      if (mode !== 'off') {
+        if (typeof setFocusMode === 'function') setFocusMode('countdown');
+        setFocusMinutes(pomoCycle.focusMin);
+      }
+      syncPomoCycleUI();
+    }
+    function syncPomoCycleUI() {
+      ['off','25-5','45-10','50-10'].forEach(k => {
+        const b = document.getElementById('pc-' + k); if (!b) return;
+        const a = pomoCycle.mode === k;
+        b.style.background = a ? 'rgba(245,196,81,0.28)' : 'rgba(0,0,0,0.3)';
+        b.style.borderColor = a ? '#f5c451' : 'rgba(255,255,255,0.15)';
+        b.style.color = a ? '#fde68a' : '#fff';
+      });
+      const dots = document.getElementById('pomoDots');
+      const lbl = document.getElementById('pomoStatusLabel');
+      if (dots) {
+        dots.innerHTML = pomoCycle.mode === 'off' ? '' : Array.from({ length: pomoCycle.totalRounds }, (_, i) => {
+          const done = i + 1 < pomoCycle.currentRound;
+          const active = i + 1 === pomoCycle.currentRound;
+          return `<span class="w-2.5 h-2.5 rounded-full ${done ? 'bg-emerald-400' : active ? 'bg-amber-400 animate-pulse' : 'bg-white/20'}"></span>`;
+        }).join('');
+      }
+      if (lbl) {
+        lbl.textContent = pomoCycle.mode === 'off'
+          ? 'الوضع العادي — اختار دورة للتنقل التلقائي بين التركيز والراحة.'
+          : `الجولة ${pomoCycle.currentRound}/${pomoCycle.totalRounds} • ${pomoCycle.phase === 'focus' ? 'وضع التركيز (' + pomoCycle.focusMin + ' د)' : 'استراحة تلقائية (' + pomoCycle.breakMin + ' د)'}`;
+      }
+    }
+    const _origOnFocusComplete = onFocusComplete;
+    onFocusComplete = function() {
+      if (pomoCycle.mode !== 'off') {
+        if (pomoCycle.phase === 'focus') {
+          _origOnFocusComplete();
+          if (pomoCycle.currentRound < pomoCycle.totalRounds) {
+            pomoCycle.phase = 'break';
+            setFocusMinutes(pomoCycle.breakMin);
+            syncPomoCycleUI();
+            toast(`انتهت الجولة ${pomoCycle.currentRound}! استراحة تلقائية ${pomoCycle.breakMin} دقايق`, 'ok');
+            setTimeout(() => { if (!focusState.running) toggleFocusTimer(); }, 1200);
+          } else {
+            toast('عاش! خلصت كل جولات البومودورو بالكامل 🏆', 'ok');
+            pomoCycle.currentRound = 1; pomoCycle.phase = 'focus'; syncPomoCycleUI();
+          }
+          return;
+        } else {
+          pomoCycle.phase = 'focus';
+          pomoCycle.currentRound++;
+          setFocusMinutes(pomoCycle.focusMin);
+          syncPomoCycleUI();
+          toast(`انتهت الراحة! ابدأ الجولة ${pomoCycle.currentRound}/${pomoCycle.totalRounds}`, 'ok');
+          setTimeout(() => { if (!focusState.running) toggleFocusTimer(); }, 1200);
+          return;
+        }
+      }
+      _origOnFocusComplete();
+    };
+
+    // #18 Ambient Sound Mix Presets
+    const SOUND_PRESETS = {
+      berlin: { rain: 0.65, fire: 0.15, ocean: 0,    brown: 0.25 },
+      cafe:   { rain: 0.20, fire: 0.60, ocean: 0,    brown: 0.20 },
+      ocean:  { rain: 0.15, fire: 0,    ocean: 0.70, brown: 0.15 },
+      deep:   { rain: 0,    fire: 0,    ocean: 0.15, brown: 0.70 },
+      mute:   { rain: 0,    fire: 0,    ocean: 0,    brown: 0 }
+    };
+    function applySoundPreset(name) {
+      const mix = name === 'custom' ? (getR4().customSoundMix || SOUND_PRESETS.berlin) : SOUND_PRESETS[name];
+      if (!mix) return;
+      ['rain','fire','ocean','brown'].forEach(ch => {
+        const val = mix[ch] || 0;
+        const inp = document.getElementById('mix-' + ch);
+        if (inp) inp.value = val;
+        if (typeof setMixerChannel === 'function') setMixerChannel(ch, val);
+      });
+      toast(name === 'mute' ? 'تم كتم الأصوات المحيطة' : 'تم تطبيق خلطة الصوت ✓', 'ok');
+    }
+    function saveCustomSoundPreset() {
+      const mix = {};
+      ['rain','fire','ocean','brown'].forEach(ch => {
+        const inp = document.getElementById('mix-' + ch);
+        mix[ch] = inp ? Number(inp.value) : 0;
+      });
+      getR4().customSoundMix = mix;
+      saveState();
+      const b = document.getElementById('btnCustomSoundPreset');
+      if (b) b.classList.remove('hidden');
+      toast('تم حفظ خلطتك المفضلة ★', 'ok');
+    }
+
+    // #20 Desk Clock Screensaver Mode
+    function toggleFocusScreensaver() {
+      const ov = document.getElementById('focusOverlay'); if (!ov) return;
+      ov.classList.toggle('screensaver-mode');
+    }
+    window.addEventListener('keydown', e => {
+      if (e.key === 'Escape') {
+        const ov = document.getElementById('focusOverlay');
+        if (ov && ov.classList.contains('screensaver-mode')) {
+          ov.classList.remove('screensaver-mode');
+          e.stopPropagation();
+        }
+      }
+    }, true);
+
+    // #7 Always-on-Top Picture-in-Picture (PiP) Pop-out Timer (Works above YouTube & all tabs!)
+    let pipWin = null, pipInterval = null;
+    function getFormattedFocusTime() {
+      const sec = focusState.mode === 'flowtime' ? (focusState.elapsedSec || 0) : Math.max(0, focusState.remainingSec || 0);
+      const m = String(Math.floor(sec / 60)).padStart(2, '0');
+      const s = String(sec % 60).padStart(2, '0');
+      return `${m}:${s}`;
+    }
+    function getFocusPct() {
+      if (focusState.mode === 'flowtime') return Math.min(100, ((focusState.elapsedSec || 0) % 1800) / 18);
+      const tot = Math.max(1, focusState.totalSec || 1500);
+      return Math.min(100, Math.max(0, ((tot - (focusState.remainingSec || 0)) / tot) * 100));
+    }
+    function drawPipCanvas() {
+      const c = document.getElementById('pipFallbackCanvas'); if (!c) return;
+      const ctx = c.getContext('2d');
+      const w = c.width, h = c.height;
+      const g = ctx.createLinearGradient(0, 0, w, h);
+      g.addColorStop(0, '#080d1d'); g.addColorStop(1, '#15102b');
+      ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
+      ctx.fillStyle = '#f5c451';
+      ctx.font = 'bold 18px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('THE GRIND • ' + (typeof getFocusTargetName === 'function' ? getFocusTargetName() : 'Focus'), w / 2, 42);
+      ctx.fillStyle = '#ffffff';
+      ctx.font = 'bold 88px monospace';
+      ctx.fillText(getFormattedFocusTime(), w / 2, 142);
+      // Progress bar
+      ctx.fillStyle = 'rgba(255,255,255,0.14)';
+      ctx.fillRect(40, 176, w - 80, 12);
+      ctx.fillStyle = focusState.running ? '#34d399' : '#f5c451';
+      ctx.fillRect(40, 176, (w - 80) * (getFocusPct() / 100), 12);
+    }
+    function updatePiPWindow() {
+      if (pipWin && !pipWin.closed) {
+        const tm = pipWin.document.getElementById('pipTime');
+        const tgt = pipWin.document.getElementById('pipTarget');
+        const bar = pipWin.document.getElementById('pipBar');
+        const btn = pipWin.document.getElementById('pipPlayBtn');
+        if (tm) tm.textContent = getFormattedFocusTime();
+        if (tgt) tgt.textContent = typeof getFocusTargetName === 'function' ? getFocusTargetName() : 'Focus';
+        if (bar) bar.style.width = getFocusPct().toFixed(1) + '%';
+        if (btn) btn.textContent = focusState.running ? 'إيقاف مؤقت ⏸' : 'تشغيل ▶';
+      }
+      if (document.pictureInPictureElement) drawPipCanvas();
+    }
+    async function openFocusPiP() {
+      // Method 1: Chrome/Edge Document Picture-in-Picture (Interactive Always-on-Top Window!)
+      if ('documentPictureInPicture' in window) {
+        try {
+          if (pipWin && !pipWin.closed) { pipWin.focus(); return; }
+          pipWin = await window.documentPictureInPicture.requestWindow({ width: 320, height: 158 });
+          pipWin.document.documentElement.dir = 'rtl';
+          pipWin.document.body.style.cssText = 'margin:0;padding:14px;background:linear-gradient(135deg,#070b18,#140f26);color:#fff;font-family:system-ui,-apple-system,sans-serif;display:flex;flex-direction:column;justify-content:space-between;height:100vh;box-sizing:border-box;overflow:hidden;';
+          pipWin.document.body.innerHTML = `
+            <div style="display:flex;justify-content:space-between;align-items:center;font-size:11px;opacity:.85;">
+              <span style="color:#f5c451;font-weight:800;letter-spacing:.06em;">THE GRIND</span>
+              <span id="pipTarget" style="font-weight:700;"></span>
+            </div>
+            <div id="pipTime" style="font-size:44px;font-weight:900;text-align:center;font-family:monospace;letter-spacing:.05em;line-height:1.1;">00:00</div>
+            <div style="height:6px;background:rgba(255,255,255,0.12);border-radius:999px;overflow:hidden;">
+              <div id="pipBar" style="height:100%;width:0%;background:linear-gradient(90deg,#f5c451,#34d399);transition:width .3s;"></div>
+            </div>
+            <div style="display:flex;gap:8px;margin-top:8px;">
+              <button id="pipPlayBtn" style="flex:1;padding:6px 10px;border-radius:10px;border:1px solid rgba(245,196,81,.45);background:rgba(245,196,81,.22);color:#fde68a;font-weight:800;font-size:12px;cursor:pointer;"></button>
+              <button id="pipBackBtn" style="padding:6px 10px;border-radius:10px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.08);color:#fff;font-weight:700;font-size:11px;cursor:pointer;">رجوع</button>
+            </div>
+          `;
+          pipWin.document.getElementById('pipPlayBtn').onclick = () => { toggleFocusTimer(); updatePiPWindow(); };
+          pipWin.document.getElementById('pipBackBtn').onclick = () => { window.focus(); openFocusMode(); };
+          updatePiPWindow();
+          if (!pipInterval) pipInterval = setInterval(updatePiPWindow, 500);
+          toast('النافذة العائمة شغالة — هتفضل فوق يوتيوب وأي تاب ↗', 'ok');
+          return;
+        } catch (err) {}
+      }
+      // Method 2: Universal Canvas-Video Picture-in-Picture Fallback (Safari / Firefox)
+      try {
+        const c = document.getElementById('pipFallbackCanvas');
+        const v = document.getElementById('pipFallbackVideo');
+        if (!c || !v || !c.captureStream) { toast('المتصفح لا يدعم النافذة العائمة PiP', 'err'); return; }
+        drawPipCanvas();
+        if (!v.srcObject) v.srcObject = c.captureStream(2);
+        await v.play();
+        if (v.requestPictureInPicture) await v.requestPictureInPicture();
+        else if (v.webkitSetPresentationMode) v.webkitSetPresentationMode('picture-in-picture');
+        if (!pipInterval) pipInterval = setInterval(updatePiPWindow, 500);
+        toast('تم فتح التايمر كنافذة عائمة (PiP) ↗', 'ok');
+      } catch (e) {
+        toast('اضغط تشغيل التايمر أولاً ثم اضغط PiP', 'err');
+      }
+    }
+
+    // Hook switchView for #21 Tab Transitions + #2 Dock/Sidebar Active Sync
+    const _origSwitchViewR4 = switchView;
+    switchView = function(v) {
+      _origSwitchViewR4(v);
+      const main = document.getElementById('appMain');
+      if (main && getR4().tabAnim !== 'instant') {
+        main.classList.remove('tab-anim-go');
+        void main.offsetWidth;
+        main.classList.add('tab-anim-go');
+      }
+      syncR4NavActive();
+    };
+    function syncR4NavActive() {
+      const v = state.activeView || 'today';
+      document.querySelectorAll('[data-nav-sync]').forEach(b => {
+        b.classList.toggle('active', b.getAttribute('data-nav-sync') === v);
+      });
+    }
+
+    // Hook renderAll to apply Today DOM enhancements + Dock/Sidebar sync + Micro-tasks
+    const _origRenderAllR4 = renderAll;
+    renderAll = function() {
+      _origRenderAllR4();
+      enhanceTodayDOM();
+      syncR4NavActive();
+      renderFocusMicroTasks();
+      syncPomoCycleUI();
+    };
+
+    // Hook applyCustomPrefs to sync ALL Round 4 data-attributes & Customizer pills
+    const _origApplyR4 = applyCustomPrefs;
+    applyCustomPrefs = function() {
+      _origApplyR4();
+      const p = getR4();
+      const root = document.documentElement;
+      root.setAttribute('data-hero-layout', p.heroLayout || 'orbital');
+      root.setAttribute('data-nav-style', p.navStyle || 'top');
+      root.setAttribute('data-ios-bar', p.iosBarStyle || 'glass');
+      root.setAttribute('data-border-fx', p.borderFx || 'spotlight');
+      root.setAttribute('data-num-style', p.numStyle || 'default');
+      root.setAttribute('data-cursor-aura', p.cursorAura || 'off');
+      root.setAttribute('data-tab-anim', p.tabAnim || 'slide');
+      root.setAttribute('data-scroll-style', p.scrollStyle || 'accent');
+
+      const aura = document.getElementById('cursorAuraEl');
+      if (aura && p.cursorAura !== 'glow' && p.cursorAura !== 'ring') aura.style.opacity = '0';
+
+      const qBg = document.getElementById('hdrQuickBgBtn');
+      const qZen = document.getElementById('hdrQuickZenBtn');
+      if (qBg) qBg.style.display = p.showHdrBg === false ? 'none' : '';
+      if (qZen) qZen.style.display = p.showHdrZen === false ? 'none' : '';
+
+      const setChk = (id, val) => { const el = document.getElementById(id); if (el) el.checked = !!val; };
+      setChk('togHdrBg', p.showHdrBg !== false);
+      setChk('togHdrZen', p.showHdrZen !== false);
+      setChk('togSplash', !!p.splashIntro);
+
+      const qInp = document.getElementById('customHeroQuoteInput');
+      if (qInp && document.activeElement !== qInp) qInp.value = p.customHeroQuote || '';
+
+      const bCust = document.getElementById('btnCustomSoundPreset');
+      if (bCust && p.customSoundMix) bCust.classList.remove('hidden');
+
+      const hi = (prefix, vals, cur) => vals.forEach(k => {
+        const b = document.getElementById(prefix + k); if (!b) return;
+        const a = cur === k;
+        b.style.background = a ? 'var(--accent-soft)' : 'var(--bg-elev)';
+        b.style.borderColor = a ? 'var(--accent)' : 'var(--border-subtle)';
+        b.style.color = a ? 'var(--accent)' : 'var(--text-primary)';
+      });
+      hi('hl-', ['orbital','minimal','cinema','stats'], p.heroLayout || 'orbital');
+      hi('hc-mode-', ['greeting','clock','remaining','custom','hidden'], p.heroClockMode || 'greeting');
+      hi('ns-', ['top','dock','sidebar'], p.navStyle || 'top');
+      hi('ib-', ['glass','pill','icons'], p.iosBarStyle || 'glass');
+      hi('bf-', ['default','spotlight','gradient','neon','minimal'], p.borderFx || 'spotlight');
+      hi('nm-', ['default','neon','digital','gradient'], p.numStyle || 'default');
+      hi('cf-', ['sparks','wave','confetti','pulse','none'], p.completeFx || 'sparks');
+      hi('ca-', ['off','glow','ring','stars'], p.cursorAura || 'off');
+      hi('ta-', ['slide','fadeblur','zoom','instant'], p.tabAnim || 'slide');
+      hi('ss-', ['accent','minimal','default'], p.scrollStyle || 'accent');
+
+      renderTodayLayoutBuilder();
+    };
+
+    setTimeout(() => { playSplashIntro(false); renderFocusMicroTasks(); syncPomoCycleUI(); }, 60);
 
     loadState();
     applyCustomPrefs();
