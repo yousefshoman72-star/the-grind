@@ -6957,10 +6957,48 @@
       }
     }, true);
 
-    // #7 Always-on-Top Picture-in-Picture (PiP) Pop-out Timer (Works above YouTube & all tabs!)
-    let pipWin = null, pipInterval = null;
+    // #7 Always-on-Top Picture-in-Picture (PiP) Studio Widget (4 Animated Skins + Auto-Hide + Micro-Task + Finish Burst)
+    let pipWin = null, pipInterval = null, _pipLastSec = -1, _pipCelebrated = false;
+    const PIP_SKINS = ['aura', 'ring', 'flip', 'cyber'];
+    const PIP_SKIN_LABELS = { aura: 'هالة حية', ring: 'حلقة نيون', flip: 'ساعة فليب', cyber: 'سايبربانك' };
+
+    function getPipSkin() {
+      const p = getR4();
+      return PIP_SKINS.includes(p.pipSkin) ? p.pipSkin : 'aura';
+    }
+    function cyclePipSkin() {
+      const p = getR4();
+      const idx = PIP_SKINS.indexOf(getPipSkin());
+      p.pipSkin = PIP_SKINS[(idx + 1) % PIP_SKINS.length];
+      saveState();
+      if (pipWin && !pipWin.closed) {
+        pipWin.document.documentElement.setAttribute('data-skin', p.pipSkin);
+        const sb = pipWin.document.getElementById('pipSkinBtn');
+        if (sb) sb.textContent = '🎨 ' + PIP_SKIN_LABELS[p.pipSkin];
+      }
+      updatePiPWindow();
+    }
+    function addFiveMinFromPiP() {
+      if (focusState.mode === 'flowtime') return;
+      focusState.totalSec = (focusState.totalSec || 1500) + 300;
+      focusState.remSec = (focusState.remSec || 0) + 300;
+      _pipCelebrated = false;
+      updateFocusClockUI();
+      updatePiPWindow();
+    }
+    function completeFirstMicroFromPiP() {
+      const tasks = getFocusMicroTasks();
+      const idx = tasks.findIndex(t => !t.done);
+      if (idx === -1) return;
+      tasks[idx].done = true;
+      saveState();
+      renderFocusMicroTasks();
+      updatePiPWindow();
+      triggerPiPBurst(false);
+    }
     function getFormattedFocusTime() {
-      const sec = focusState.mode === 'flowtime' ? (focusState.elapsedSec || 0) : Math.max(0, focusState.remainingSec || 0);
+      const rem = focusState.remSec != null ? focusState.remSec : (focusState.totalSec || 1500);
+      const sec = focusState.mode === 'flowtime' ? (focusState.elapsedSec || 0) : Math.max(0, rem);
       const m = String(Math.floor(sec / 60)).padStart(2, '0');
       const s = String(sec % 60).padStart(2, '0');
       return `${m}:${s}`;
@@ -6968,68 +7006,294 @@
     function getFocusPct() {
       if (focusState.mode === 'flowtime') return Math.min(100, ((focusState.elapsedSec || 0) % 1800) / 18);
       const tot = Math.max(1, focusState.totalSec || 1500);
-      return Math.min(100, Math.max(0, ((tot - (focusState.remainingSec || 0)) / tot) * 100));
+      const rem = focusState.remSec != null ? focusState.remSec : tot;
+      return Math.min(100, Math.max(0, ((tot - rem) / tot) * 100));
+    }
+    function triggerPiPBurst(big) {
+      if (!pipWin || pipWin.closed) return;
+      const doc = pipWin.document;
+      const box = doc.getElementById('pipBurstLayer'); if (!box) return;
+      const cols = ['#f5c451','#34d399','#38bdf8','#f472b6','#ffffff'];
+      const n = big ? 28 : 12;
+      for (let i = 0; i < n; i++) {
+        const p = doc.createElement('div');
+        p.className = 'pip-spark';
+        const ang = (Math.PI * 2 * i) / n + (Math.random() - 0.5) * 0.4;
+        const dist = (big ? 70 : 38) + Math.random() * 55;
+        p.style.left = '50%'; p.style.top = '48%';
+        p.style.background = cols[i % cols.length];
+        p.style.setProperty('--dx', (Math.cos(ang) * dist).toFixed(1) + 'px');
+        p.style.setProperty('--dy', (Math.sin(ang) * dist).toFixed(1) + 'px');
+        box.appendChild(p);
+        setTimeout(() => p.remove(), 800);
+      }
     }
     function drawPipCanvas() {
       const c = document.getElementById('pipFallbackCanvas'); if (!c) return;
       const ctx = c.getContext('2d');
       const w = c.width, h = c.height;
+      const t = Date.now() / 1000;
+      const isLast3 = focusState.mode !== 'flowtime' && focusState.running && focusState.remSec > 0 && focusState.remSec <= 180;
       const g = ctx.createLinearGradient(0, 0, w, h);
-      g.addColorStop(0, '#080d1d'); g.addColorStop(1, '#15102b');
+      g.addColorStop(0, isLast3 ? '#1c0f08' : '#070b1a');
+      g.addColorStop(1, isLast3 ? '#29121e' : '#130e2b');
       ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
+      // Animated breathing glow orb
+      const ox = w * 0.5 + Math.sin(t * 0.9) * 65, oy = h * 0.45 + Math.cos(t * 0.7) * 20;
+      const og = ctx.createRadialGradient(ox, oy, 8, ox, oy, 150);
+      og.addColorStop(0, isLast3 ? 'rgba(249,115,22,0.34)' : 'rgba(56,189,248,0.28)');
+      og.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = og; ctx.fillRect(0, 0, w, h);
+
       ctx.fillStyle = '#f5c451';
-      ctx.font = 'bold 18px sans-serif';
+      ctx.font = 'bold 17px sans-serif';
       ctx.textAlign = 'center';
-      ctx.fillText('THE GRIND • ' + (typeof getFocusTargetName === 'function' ? getFocusTargetName() : 'Focus'), w / 2, 42);
+      ctx.fillText('THE GRIND • ' + (typeof getFocusTargetName === 'function' ? getFocusTargetName() : 'Focus'), w / 2, 38);
       ctx.fillStyle = '#ffffff';
       ctx.font = 'bold 88px monospace';
-      ctx.fillText(getFormattedFocusTime(), w / 2, 142);
-      // Progress bar
+      ctx.fillText(getFormattedFocusTime(), w / 2, 138);
       ctx.fillStyle = 'rgba(255,255,255,0.14)';
-      ctx.fillRect(40, 176, w - 80, 12);
-      ctx.fillStyle = focusState.running ? '#34d399' : '#f5c451';
-      ctx.fillRect(40, 176, (w - 80) * (getFocusPct() / 100), 12);
+      ctx.fillRect(38, 176, w - 76, 10);
+      const pg = ctx.createLinearGradient(38, 0, w - 38, 0);
+      pg.addColorStop(0, isLast3 ? '#f97316' : '#f5c451');
+      pg.addColorStop(1, isLast3 ? '#f43f5e' : '#34d399');
+      ctx.fillStyle = pg;
+      ctx.fillRect(38, 176, (w - 76) * (getFocusPct() / 100), 10);
     }
     function updatePiPWindow() {
       if (pipWin && !pipWin.closed) {
-        const tm = pipWin.document.getElementById('pipTime');
-        const tgt = pipWin.document.getElementById('pipTarget');
-        const bar = pipWin.document.getElementById('pipBar');
-        const btn = pipWin.document.getElementById('pipPlayBtn');
-        if (tm) tm.textContent = getFormattedFocusTime();
-        if (tgt) tgt.textContent = typeof getFocusTargetName === 'function' ? getFocusTargetName() : 'Focus';
-        if (bar) bar.style.width = getFocusPct().toFixed(1) + '%';
-        if (btn) btn.textContent = focusState.running ? 'إيقاف مؤقت ⏸' : 'تشغيل ▶';
+        const doc = pipWin.document;
+        const tStr = getFormattedFocusTime();
+        const [mm, ss] = tStr.split(':');
+        const pct = getFocusPct();
+        const isLast3 = focusState.mode !== 'flowtime' && focusState.running && focusState.remSec > 0 && focusState.remSec <= 180;
+        const isBreak = typeof pomoCycle !== 'undefined' && pomoCycle.mode !== 'off' && pomoCycle.phase === 'break';
+        const isDone = focusState.mode !== 'flowtime' && focusState.remSec === 0 && !focusState.running;
+
+        doc.documentElement.setAttribute('data-state', isDone ? 'done' : isBreak ? 'break' : isLast3 ? 'last3' : (focusState.running ? 'running' : 'paused'));
+
+        const tm = doc.getElementById('pipTime');
+        const fm = doc.getElementById('pipFlipM'), fs = doc.getElementById('pipFlipS');
+        const tgt = doc.getElementById('pipTarget');
+        const bar = doc.getElementById('pipBar');
+        const ring = doc.getElementById('pipRingFg');
+        const btn = doc.getElementById('pipPlayBtn');
+        const taskEl = doc.getElementById('pipMicroText');
+        const taskWrap = doc.getElementById('pipMicroWrap');
+        const doneBanner = doc.getElementById('pipDoneBanner');
+
+        if (tm) tm.textContent = tStr;
+        if (fm) fm.textContent = mm;
+        if (fs) {
+          if (fs.textContent !== ss) {
+            fs.textContent = ss;
+            fs.classList.remove('tick'); void fs.offsetWidth; fs.classList.add('tick');
+          }
+        }
+        if (tgt) tgt.textContent = (isBreak ? 'استراحة • ' : '') + (typeof getFocusTargetName === 'function' ? getFocusTargetName() : 'Focus');
+        if (bar) bar.style.width = pct.toFixed(1) + '%';
+        if (ring) {
+          const circ = 289.02;
+          ring.style.strokeDashoffset = (circ * (1 - pct / 100)).toFixed(2);
+        }
+        if (btn) btn.textContent = focusState.running ? '⏸ إيقاف' : '▶ تشغيل';
+
+        // Next pending micro-task inside PiP
+        const nextTask = getFocusMicroTasks().find(x => !x.done);
+        if (taskWrap && taskEl) {
+          if (nextTask) {
+            taskWrap.style.display = 'flex';
+            taskEl.textContent = nextTask.text;
+          } else {
+            taskWrap.style.display = 'none';
+          }
+        }
+
+        // Finish celebration inside PiP!
+        if (doneBanner) doneBanner.style.display = isDone ? 'flex' : 'none';
+        if (isDone && !_pipCelebrated) {
+          _pipCelebrated = true;
+          triggerPiPBurst(true);
+        } else if (!isDone) {
+          _pipCelebrated = false;
+        }
       }
       if (document.pictureInPictureElement) drawPipCanvas();
     }
     async function openFocusPiP() {
-      // Method 1: Chrome/Edge Document Picture-in-Picture (Interactive Always-on-Top Window!)
+      // Method 1: Chrome/Edge Document Picture-in-Picture (Animated Interactive Studio Widget!)
       if ('documentPictureInPicture' in window) {
         try {
           if (pipWin && !pipWin.closed) { pipWin.focus(); return; }
-          pipWin = await window.documentPictureInPicture.requestWindow({ width: 320, height: 158 });
-          pipWin.document.documentElement.dir = 'rtl';
-          pipWin.document.body.style.cssText = 'margin:0;padding:14px;background:linear-gradient(135deg,#070b18,#140f26);color:#fff;font-family:system-ui,-apple-system,sans-serif;display:flex;flex-direction:column;justify-content:space-between;height:100vh;box-sizing:border-box;overflow:hidden;';
-          pipWin.document.body.innerHTML = `
-            <div style="display:flex;justify-content:space-between;align-items:center;font-size:11px;opacity:.85;">
-              <span style="color:#f5c451;font-weight:800;letter-spacing:.06em;">THE GRIND</span>
-              <span id="pipTarget" style="font-weight:700;"></span>
+          pipWin = await window.documentPictureInPicture.requestWindow({ width: 340, height: 196 });
+          const doc = pipWin.document;
+          doc.documentElement.dir = 'rtl';
+          doc.documentElement.setAttribute('data-skin', getPipSkin());
+          doc.documentElement.setAttribute('data-state', focusState.running ? 'running' : 'paused');
+
+          const style = doc.createElement('style');
+          style.textContent = `
+            * { box-sizing: border-box; margin: 0; padding: 0; }
+            :root { --c1: #f5c451; --c2: #34d399; --bg1: #070b18; --bg2: #140f26; }
+            html[data-state="last3"] { --c1: #fb923c; --c2: #f43f5e; --bg1: #1b0b08; --bg2: #240c1a; }
+            html[data-state="break"] { --c1: #34d399; --c2: #38bdf8; --bg1: #051614; --bg2: #081a24; }
+            html[data-state="done"]  { --c1: #34d399; --c2: #f5c451; }
+            body {
+              height: 100vh; overflow: hidden; color: #fff;
+              font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
+              background: linear-gradient(135deg, var(--bg1), var(--bg2));
+              position: relative; user-select: none;
+              display: flex; flex-direction: column; justify-content: space-between; padding: 12px 14px;
+            }
+            @keyframes orbFloat { 0%,100% { transform: translate(-20%,-15%) scale(1); } 50% { transform: translate(22%,18%) scale(1.18); } }
+            @keyframes orbFloat2 { 0%,100% { transform: translate(20%,20%) scale(1.05); } 50% { transform: translate(-18%,-15%) scale(0.92); } }
+            .orb { position: absolute; width: 170px; height: 170px; border-radius: 50%; filter: blur(36px); opacity: .34; pointer-events: none; z-index: 0; }
+            .orb1 { background: var(--c1); top: -40px; right: -30px; animation: orbFloat 7s ease-in-out infinite; }
+            .orb2 { background: var(--c2); bottom: -50px; left: -30px; animation: orbFloat2 9s ease-in-out infinite; }
+            html[data-state="running"] .orb { opacity: .44; }
+            html[data-state="paused"] .orb { animation-play-state: paused; opacity: .20; }
+
+            /* Cyber grid overlay for cyber skin */
+            .cyber-grid {
+              display: none; position: absolute; inset: 0; pointer-events: none; z-index: 0;
+              background-image: linear-gradient(rgba(34,211,238,0.12) 1px, transparent 1px), linear-gradient(90deg, rgba(236,72,153,0.12) 1px, transparent 1px);
+              background-size: 22px 22px;
+              animation: gridMove 4s linear infinite;
+            }
+            @keyframes gridMove { from { background-position: 0 0; } to { background-position: 0 22px; } }
+            html[data-skin="cyber"] .cyber-grid { display: block; }
+            html[data-skin="cyber"] #pipTime { color: #22d3ee; text-shadow: 0 0 18px rgba(34,211,238,0.75), 0 0 6px rgba(236,72,153,0.6); }
+
+            .top { position: relative; z-index: 2; display: flex; justify-content: space-between; align-items: center; font-size: 11px; }
+            .brand { display: flex; align-items: center; gap: 6px; font-weight: 900; letter-spacing: .08em; color: var(--c1); }
+            .pulse-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--c2); box-shadow: 0 0 10px var(--c2); }
+            html[data-state="running"] .pulse-dot { animation: dotPulse 1.2s ease-in-out infinite; }
+            @keyframes dotPulse { 0%,100% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.45); opacity: .45; } }
+            .target { font-weight: 700; opacity: .85; max-width: 170px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+            .center { position: relative; z-index: 2; display: flex; align-items: center; justify-content: center; gap: 12px; margin: 2px 0; }
+            #pipTime { font-size: 48px; font-weight: 900; font-family: ui-monospace, 'JetBrains Mono', monospace; letter-spacing: .04em; line-height: 1; text-shadow: 0 4px 24px rgba(0,0,0,0.45); transition: transform .25s ease; }
+            html[data-state="last3"] #pipTime { color: #fdba74; text-shadow: 0 0 20px rgba(249,115,22,0.75); }
+
+            /* Ring Skin */
+            .ring-wrap { display: none; position: relative; width: 104px; height: 104px; align-items: center; justify-content: center; }
+            html[data-skin="ring"] .ring-wrap { display: flex; }
+            html[data-skin="ring"] #pipTime { font-size: 27px; position: absolute; }
+            .ring-svg { transform: rotate(-90deg); width: 104px; height: 104px; }
+            .ring-bg { fill: none; stroke: rgba(255,255,255,0.12); stroke-width: 6; }
+            .ring-fg { fill: none; stroke: url(#pipGrad); stroke-width: 6; stroke-linecap: round; stroke-dasharray: 289.02; stroke-dashoffset: 289.02; transition: stroke-dashoffset .45s ease; filter: drop-shadow(0 0 6px var(--c1)); }
+
+            /* Flip Skin */
+            .flip-wrap { display: none; align-items: center; gap: 6px; direction: ltr; }
+            html[data-skin="flip"] .flip-wrap { display: flex; }
+            html[data-skin="flip"] #pipTime { display: none; }
+            .flip-card {
+              background: linear-gradient(180deg, rgba(255,255,255,0.12) 0%, rgba(15,20,36,0.92) 49%, rgba(8,11,22,0.98) 51%, rgba(255,255,255,0.06) 100%);
+              border: 1px solid rgba(255,255,255,0.16); border-radius: 12px; padding: 6px 12px;
+              font-size: 38px; font-weight: 900; font-family: ui-monospace, monospace; line-height: 1;
+              box-shadow: 0 8px 20px rgba(0,0,0,0.45); position: relative;
+            }
+            .flip-card::after { content: ''; position: absolute; left: 0; right: 0; top: 50%; height: 1px; background: rgba(0,0,0,0.55); }
+            @keyframes flipTick { 0% { transform: scaleY(0.86); filter: brightness(1.3); } 100% { transform: scaleY(1); filter: brightness(1); } }
+            .flip-card.tick { animation: flipTick .26s cubic-bezier(.22,1,.36,1); }
+            .flip-colon { font-size: 30px; font-weight: 900; color: var(--c1); opacity: .85; }
+
+            /* Micro-task pill inside PiP */
+            #pipMicroWrap {
+              display: none; position: relative; z-index: 2; align-items: center; justify-content: space-between; gap: 6px;
+              background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.12); border-radius: 9px;
+              padding: 4px 8px; font-size: 11px; margin-bottom: 4px;
+            }
+            #pipMicroText { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; opacity: .9; }
+            .micro-done-btn { background: rgba(52,211,153,0.22); border: 1px solid rgba(52,211,153,0.45); color: #6ee7b7; border-radius: 6px; padding: 1px 6px; font-size: 10px; font-weight: 800; cursor: pointer; }
+
+            .bar-wrap { position: relative; z-index: 2; height: 5px; background: rgba(255,255,255,0.12); border-radius: 999px; overflow: hidden; }
+            html[data-skin="ring"] .bar-wrap { display: none; }
+            #pipBar { height: 100%; width: 0%; background: linear-gradient(90deg, var(--c1), var(--c2)); transition: width .35s ease; box-shadow: 0 0 12px var(--c1); }
+
+            /* Auto-hide sleek controls on idle, instant reveal on hover */
+            .controls {
+              position: relative; z-index: 2; display: flex; gap: 6px; margin-top: 8px;
+              opacity: .38; transition: opacity .22s ease, transform .22s ease;
+            }
+            body:hover .controls, html[data-state="paused"] .controls, html[data-state="done"] .controls { opacity: 1; }
+            .btn {
+              padding: 5px 8px; border-radius: 9px; border: 1px solid rgba(255,255,255,0.16);
+              background: rgba(255,255,255,0.08); color: #fff; font-weight: 700; font-size: 11px;
+              cursor: pointer; transition: background .18s, transform .15s; white-space: nowrap;
+            }
+            .btn:hover { background: rgba(255,255,255,0.18); transform: translateY(-1px); }
+            .btn-main { flex: 1; border-color: rgba(245,196,81,0.45); background: rgba(245,196,81,0.22); color: #fde68a; font-weight: 800; }
+            .btn-main:hover { background: rgba(245,196,81,0.34); }
+
+            /* Finish celebration overlay & sparks */
+            #pipBurstLayer { position: fixed; inset: 0; pointer-events: none; z-index: 9; overflow: hidden; }
+            @keyframes sparkFly { 0% { opacity: 1; transform: translate(0,0) scale(1); } 100% { opacity: 0; transform: translate(var(--dx),var(--dy)) scale(0.15); } }
+            .pip-spark { position: absolute; width: 6px; height: 6px; border-radius: 50%; animation: sparkFly .75s cubic-bezier(.16,1,.3,1) forwards; }
+            #pipDoneBanner {
+              display: none; position: absolute; inset: 0; z-index: 6;
+              background: rgba(5,12,24,0.86); backdrop-filter: blur(6px);
+              flex-direction: column; align-items: center; justify-content: center; gap: 8px; text-align: center;
+            }
+          `;
+          doc.head.appendChild(style);
+
+          doc.body.innerHTML = `
+            <div class="orb orb1"></div>
+            <div class="orb orb2"></div>
+            <div class="cyber-grid"></div>
+            <div id="pipBurstLayer"></div>
+            <div id="pipDoneBanner">
+              <div style="font-size:16px;font-weight:900;color:#34d399;">عاش! الجلسة خلصت ✓</div>
+              <div style="display:flex;gap:8px;">
+                <button id="pipAgainBtn" class="btn btn-main">+5 دقايق</button>
+                <button id="pipBackDoneBtn" class="btn">رجوع للموقع</button>
+              </div>
             </div>
-            <div id="pipTime" style="font-size:44px;font-weight:900;text-align:center;font-family:monospace;letter-spacing:.05em;line-height:1.1;">00:00</div>
-            <div style="height:6px;background:rgba(255,255,255,0.12);border-radius:999px;overflow:hidden;">
-              <div id="pipBar" style="height:100%;width:0%;background:linear-gradient(90deg,#f5c451,#34d399);transition:width .3s;"></div>
+            <div class="top">
+              <div class="brand"><span class="pulse-dot"></span><span>THE GRIND</span></div>
+              <span id="pipTarget" class="target"></span>
             </div>
-            <div style="display:flex;gap:8px;margin-top:8px;">
-              <button id="pipPlayBtn" style="flex:1;padding:6px 10px;border-radius:10px;border:1px solid rgba(245,196,81,.45);background:rgba(245,196,81,.22);color:#fde68a;font-weight:800;font-size:12px;cursor:pointer;"></button>
-              <button id="pipBackBtn" style="padding:6px 10px;border-radius:10px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.08);color:#fff;font-weight:700;font-size:11px;cursor:pointer;">رجوع</button>
+            <div class="center">
+              <div class="ring-wrap">
+                <svg class="ring-svg" viewBox="0 0 104 104">
+                  <defs><linearGradient id="pipGrad" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="#f5c451"/><stop offset="100%" stop-color="#34d399"/></linearGradient></defs>
+                  <circle class="ring-bg" cx="52" cy="52" r="46"></circle>
+                  <circle id="pipRingFg" class="ring-fg" cx="52" cy="52" r="46"></circle>
+                </svg>
+              </div>
+              <div id="pipTime">25:00</div>
+              <div class="flip-wrap">
+                <div id="pipFlipM" class="flip-card">25</div>
+                <span class="flip-colon">:</span>
+                <div id="pipFlipS" class="flip-card">00</div>
+              </div>
+            </div>
+            <div>
+              <div id="pipMicroWrap">
+                <span id="pipMicroText"></span>
+                <button id="pipMicroDoneBtn" class="micro-done-btn">✓ خلصت</button>
+              </div>
+              <div class="bar-wrap"><div id="pipBar"></div></div>
+              <div class="controls">
+                <button id="pipPlayBtn" class="btn btn-main">▶ تشغيل</button>
+                <button id="pipPlus5Btn" class="btn" title="زود 5 دقايق">+5 د</button>
+                <button id="pipSkinBtn" class="btn" title="تغيير شكل النافذة">🎨 ${PIP_SKIN_LABELS[getPipSkin()]}</button>
+                <button id="pipBackBtn" class="btn" title="رجوع للتطبيق">↗</button>
+              </div>
             </div>
           `;
-          pipWin.document.getElementById('pipPlayBtn').onclick = () => { toggleFocusTimer(); updatePiPWindow(); };
-          pipWin.document.getElementById('pipBackBtn').onclick = () => { window.focus(); openFocusMode(); };
+          doc.getElementById('pipPlayBtn').onclick = () => { toggleFocusTimer(); updatePiPWindow(); };
+          doc.getElementById('pipPlus5Btn').onclick = () => addFiveMinFromPiP();
+          doc.getElementById('pipSkinBtn').onclick = () => cyclePipSkin();
+          doc.getElementById('pipBackBtn').onclick = () => { window.focus(); openFocusMode(); };
+          doc.getElementById('pipMicroDoneBtn').onclick = () => completeFirstMicroFromPiP();
+          doc.getElementById('pipAgainBtn').onclick = () => { addFiveMinFromPiP(); if (!focusState.running) toggleFocusTimer(); };
+          doc.getElementById('pipBackDoneBtn').onclick = () => { window.focus(); openFocusMode(); };
+
           updatePiPWindow();
-          if (!pipInterval) pipInterval = setInterval(updatePiPWindow, 500);
-          toast('النافذة العائمة شغالة — هتفضل فوق يوتيوب وأي تاب ↗', 'ok');
+          if (!pipInterval) pipInterval = setInterval(updatePiPWindow, 400);
+          toast('النافذة العائمة شغالة — اضغط 🎨 جواها للتبديل بين 4 أشكال ↗', 'ok');
           return;
         } catch (err) {}
       }
@@ -7039,11 +7303,11 @@
         const v = document.getElementById('pipFallbackVideo');
         if (!c || !v || !c.captureStream) { toast('المتصفح لا يدعم النافذة العائمة PiP', 'err'); return; }
         drawPipCanvas();
-        if (!v.srcObject) v.srcObject = c.captureStream(2);
+        if (!v.srcObject) v.srcObject = c.captureStream(4);
         await v.play();
         if (v.requestPictureInPicture) await v.requestPictureInPicture();
         else if (v.webkitSetPresentationMode) v.webkitSetPresentationMode('picture-in-picture');
-        if (!pipInterval) pipInterval = setInterval(updatePiPWindow, 500);
+        if (!pipInterval) pipInterval = setInterval(updatePiPWindow, 400);
         toast('تم فتح التايمر كنافذة عائمة (PiP) ↗', 'ok');
       } catch (e) {
         toast('اضغط تشغيل التايمر أولاً ثم اضغط PiP', 'err');
@@ -7134,6 +7398,8 @@
       renderTodayLayoutBuilder();
     };
 
+    const _origUpdateFocusClockPiP = updateFocusClockUI;
+    updateFocusClockUI = function() { _origUpdateFocusClockPiP(); updatePiPWindow(); };
     setTimeout(() => { playSplashIntro(false); renderFocusMicroTasks(); syncPomoCycleUI(); }, 60);
 
     loadState();
