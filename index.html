@@ -1554,6 +1554,11 @@
     }
 
 
+  
+    /* Top Bar Customizer Compact Mode */
+    #primaryTopNav.tb-compact .nav-btn span { display: none; }
+    #primaryTopNav.tb-compact .nav-btn { padding-left: 0.65rem; padding-right: 0.65rem; }
+
   </style>
 </head>
 <body class="antialiased">
@@ -1613,12 +1618,12 @@
           </div>
           <div class="leading-tight">
             <div class="font-en font-bold tracking-wider text-sm sm:text-base" style="color: var(--accent);">THE GRIND</div>
-            <div class="flex items-center gap-2"><span id="cairoDateLabel" class="text-[11px]" style="color: var(--text-muted);">بلقاس • المنصورة</span><span id="weatherPill" class="hidden sm:inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold border" style="background: var(--bg-card); border-color: var(--border-subtle); color: var(--text-secondary);"></span></div>
+            <div id="tbWeatherRow" class="flex items-center gap-2"><span id="cairoDateLabel" class="text-[11px]" style="color: var(--text-muted);">بلقاس • المنصورة</span><span id="weatherPill" class="hidden sm:inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold border" style="background: var(--bg-card); border-color: var(--border-subtle); color: var(--text-secondary);"></span></div>
           </div>
         </div>
 
         <!-- Primary Navigation (6 Dedicated Spaces, Single-Line Crisp) -->
-        <nav class="hidden lg:flex items-center gap-1 shrink-0" aria-label="التنقل الرئيسي">
+        <nav id="primaryTopNav" class="hidden lg:flex items-center gap-1 shrink-0" aria-label="التنقل الرئيسي">
           <button onclick="switchView('today')" id="nav-today" class="nav-btn active px-3 py-2 rounded-xl text-xs xl:text-sm whitespace-nowrap flex items-center gap-1.5">
             <i data-lucide="layout-dashboard" class="w-4 h-4 shrink-0"></i><span>اليوم</span>
           </button>
@@ -1650,12 +1655,12 @@
             <span id="hudFocus" class="px-2.5 py-1 rounded-full border whitespace-nowrap" style="background: var(--bg-card); border-color: var(--border-subtle); color: var(--accent);">تركيز 0 د</span>
           </div>
 
-          <button onclick="openFocusMode()" class="btn-accent px-3.5 py-2 rounded-xl text-xs sm:text-sm flex items-center gap-1.5 shrink-0" title="وضع التركيز بملء الشاشة (F)">
+          <button id="hudFocusLaunchBtn" onclick="openFocusMode()" class="btn-accent px-3.5 py-2 rounded-xl text-xs sm:text-sm flex items-center gap-1.5 shrink-0" title="وضع التركيز بملء الشاشة (F)">
             <i data-lucide="maximize-2" class="w-4 h-4"></i>
             <span class="hidden sm:inline">جلسة تركيز</span>
           </button>
-            <button id="hudZenFlipBtn" onclick="openZenFlipClock(true)" class="px-2.5 py-1.5 rounded-xl border text-xs font-bold flex items-center gap-1.5 transition hover:opacity-90" style="background: rgba(255,255,255,0.06); border-color: var(--border-subtle); color: var(--text-primary);" title="ساعة فليب ملء الشاشة (AMOLED)">
-              <i data-lucide="maximize-2" class="w-3.5 h-3.5" style="color: var(--accent);"></i><span class="hidden xl:inline">فليب</span>
+            <button id="hudZenFlipBtn" onclick="openZenFlipClock(true)" class="px-2.5 py-1.5 rounded-xl border text-xs font-bold flex items-center gap-1.5 transition hover:opacity-90 select-none" style="background: rgba(255,255,255,0.06); border-color: var(--border-subtle); color: var(--text-primary);" title="ساعة فليب ملء الشاشة (AMOLED)">
+              <i data-lucide="clock" class="w-3.5 h-3.5" style="color: var(--accent);"></i><span class="hidden xl:inline">فليب</span>
             </button>
 
           <button onclick="toggleZenMode()" id="zenToggleBtn" class="btn-ghost w-9 h-9 rounded-xl flex items-center justify-center shrink-0" title="وضع الهدوء والقراءة الصافية (Z)">
@@ -1939,6 +1944,32 @@
           </div>
         </div>
         <button onclick="closeCustomizer()" class="btn-ghost p-2 rounded-xl"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+
+      <!-- Top Bar Full Customizer (Show/Hide, Reorder, Rename Tabs & Widgets) -->
+      <div class="space-y-3 p-3.5 rounded-2xl border" style="background: var(--bg-elev); border-color: var(--border-strong);">
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <div class="text-xs font-black" style="color: var(--accent);">✨ تخصيص الشريط العلوي (البار)</div>
+            <div class="text-[10px]" style="color: var(--text-muted);">شيل، حط، رتّب، وغيّر أسماء التبويبات والأزرار فورًا</div>
+          </div>
+          <button onclick="resetTopBarConfig()" class="px-2 py-1 rounded-lg border text-[10px] font-bold hover:opacity-90 transition" style="border-color: var(--border-subtle); color: var(--text-secondary);">استرجاع</button>
+        </div>
+
+        <div class="flex items-center justify-between gap-2 px-2.5 py-2 rounded-xl border text-xs" style="background: var(--bg-surface); border-color: var(--border-subtle);">
+          <span class="font-bold">وضع الأيقونات فقط (مضغوط)</span>
+          <button id="tbCompactBtn" onclick="toggleTopBarCompact()" class="px-2.5 py-1 rounded-lg text-[11px] font-black border transition">مُفعّل</button>
+        </div>
+
+        <div class="space-y-1.5">
+          <div class="text-[11px] font-bold" style="color: var(--text-secondary);">تبويبات التنقل (إظهار • ترتيب • اسم):</div>
+          <div id="tbTabsEditor" class="space-y-1.5"></div>
+        </div>
+
+        <div class="space-y-1.5 pt-2 border-t" style="border-color: var(--border-subtle);">
+          <div class="text-[11px] font-bold" style="color: var(--text-secondary);">الأزرار والشارات في البار:</div>
+          <div id="tbWidgetsEditor" class="grid grid-cols-2 gap-1.5"></div>
+        </div>
       </div>
 
       <!-- Color Mode Presets -->
@@ -7083,6 +7114,7 @@
     }
 
     function applyCustomPrefs() {
+      if (typeof applyTopBarConfig === "function") applyTopBarConfig();
       const p = state.prefs || freshState().prefs;
       const root = document.documentElement;
       root.style.setProperty('--card-radius', (p.cardRadius || 22) + 'px');
@@ -7230,7 +7262,182 @@
       toast(`تم تطبيق التوليفة ${slotNum} ✓`, 'ok');
     }
 
+
+    // ===================== TOP BAR FULL CUSTOMIZER ENGINE =====================
+    const TB_DEFAULT_TABS = [
+      { id: 'today', label: 'اليوم' },
+      { id: 'roadmap', label: 'الداتا والـ AI' },
+      { id: 'languages', label: 'اللغات' },
+      { id: 'germanplan', label: 'خطة الألماني' },
+      { id: 'vision', label: 'الرؤية' },
+      { id: 'analytics', label: 'التحليل' },
+      { id: 'studyhub', label: 'الفاينال' }
+    ];
+    const TB_WIDGETS = [
+      { id: 'weather', elId: 'tbWeatherRow', label: 'الطقس والتاريخ' },
+      { id: 'habits',  elId: 'hudHabits', label: 'عداد اليوم (1/7)' },
+      { id: 'streak',  elId: 'hudStreak', label: 'عداد Streak' },
+      { id: 'focus',   elId: 'hudFocus', label: 'دقائق التركيز' },
+      { id: 'btnFocus',elId: 'hudFocusLaunchBtn', label: 'زر جلسة تركيز' },
+      { id: 'btnFlip', elId: 'hudZenFlipBtn', label: 'زر فليب AMOLED' },
+      { id: 'btnZen',  elId: 'zenToggleBtn', label: 'زر الهدوء (الريشة)' }
+    ];
+
+    function ensureTopBarCfg() {
+      if (!state.topBarCfg || typeof state.topBarCfg !== 'object') {
+        state.topBarCfg = {
+          order: TB_DEFAULT_TABS.map(t => t.id),
+          hiddenTabs: {},
+          labels: {},
+          hiddenWidgets: {},
+          compact: false
+        };
+      }
+      const cfg = state.topBarCfg;
+      if (!Array.isArray(cfg.order)) cfg.order = TB_DEFAULT_TABS.map(t => t.id);
+      TB_DEFAULT_TABS.forEach(t => { if (!cfg.order.includes(t.id)) cfg.order.push(t.id); });
+      if (!cfg.hiddenTabs) cfg.hiddenTabs = {};
+      if (!cfg.labels) cfg.labels = {};
+      if (!cfg.hiddenWidgets) cfg.hiddenWidgets = {};
+      return cfg;
+    }
+
+    function applyTopBarConfig() {
+      const cfg = ensureTopBarCfg();
+      const nav = document.getElementById('primaryTopNav');
+      if (nav) {
+        nav.classList.toggle('tb-compact', Boolean(cfg.compact));
+        // Reorder and toggle visibility & labels of top bar tabs
+        cfg.order.forEach(id => {
+          const btn = document.getElementById('nav-' + id);
+          if (!btn) return;
+          nav.appendChild(btn);
+          const isHidden = Boolean(cfg.hiddenTabs[id]);
+          btn.style.display = isHidden ? 'none' : '';
+          const defObj = TB_DEFAULT_TABS.find(x => x.id === id);
+          const lbl = (cfg.labels[id] && cfg.labels[id].trim()) ? cfg.labels[id].trim() : (defObj ? defObj.label : id);
+          const sp = btn.querySelector('span');
+          if (sp) sp.textContent = lbl;
+          btn.title = lbl;
+
+          // Also sync mobile horizontal nav, bottom bar, sidebar, and dock visibility/labels
+          ['mnav-', 'bnav-', 'dock-'].forEach(pref => {
+            const el = document.getElementById(pref + id);
+            if (el) el.style.display = isHidden ? 'none' : '';
+          });
+          document.querySelectorAll(`[data-nav-sync="${id}"]`).forEach(el => {
+            el.style.display = isHidden ? 'none' : '';
+            const s2 = el.querySelector('span');
+            if (s2) s2.textContent = lbl;
+          });
+        });
+      }
+
+      // Apply HUD widget & action button visibility
+      TB_WIDGETS.forEach(w => {
+        const el = document.getElementById(w.elId);
+        if (el) el.style.display = cfg.hiddenWidgets[w.id] ? 'none' : '';
+      });
+    }
+
+    function renderTopBarCustomizer() {
+      const cfg = ensureTopBarCfg();
+      const cBtn = document.getElementById('tbCompactBtn');
+      if (cBtn) {
+        cBtn.textContent = cfg.compact ? 'مُفعّل ✓' : 'مُغلق';
+        cBtn.style.background = cfg.compact ? 'var(--accent-soft)' : 'transparent';
+        cBtn.style.borderColor = cfg.compact ? 'var(--accent)' : 'var(--border-subtle)';
+        cBtn.style.color = cfg.compact ? 'var(--accent)' : 'var(--text-secondary)';
+      }
+
+      const tabsBox = document.getElementById('tbTabsEditor');
+      if (tabsBox) {
+        tabsBox.innerHTML = cfg.order.map((id, idx) => {
+          const defObj = TB_DEFAULT_TABS.find(x => x.id === id);
+          if (!defObj) return '';
+          const hidden = Boolean(cfg.hiddenTabs[id]);
+          const val = (cfg.labels[id] !== undefined) ? cfg.labels[id] : defObj.label;
+          return `
+            <div class="flex items-center gap-1.5 p-1.5 rounded-xl border" style="background: var(--bg-surface); border-color: ${hidden ? 'var(--border-subtle)' : 'var(--border-strong)'}; opacity: ${hidden ? '0.58' : '1'};">
+              <button onclick="toggleTopBarTab('${id}')" class="w-7 h-7 rounded-lg border flex items-center justify-center shrink-0 text-xs font-black transition"
+                style="background: ${hidden ? 'transparent' : 'var(--accent-soft)'}; border-color: ${hidden ? 'var(--border-subtle)' : 'var(--accent)'}; color: ${hidden ? 'var(--text-muted)' : 'var(--accent)'};"
+                title="${hidden ? 'إظهار التبويب' : 'إخفاء التبويب'}">${hidden ? '○' : '✓'}</button>
+              <input type="text" value="${esc(val)}" oninput="renameTopBarTab('${id}', this.value)"
+                class="flex-1 min-w-0 px-2 py-1 rounded-lg text-xs font-bold bg-transparent border border-transparent focus:border-sky-400 outline-none"
+                style="color: var(--text-primary);" />
+              <div class="flex items-center gap-0.5 shrink-0">
+                <button onclick="moveTopBarTab('${id}', -1)" ${idx === 0 ? 'disabled' : ''} class="w-6 h-6 rounded-md border text-[10px] font-black disabled:opacity-25 hover:bg-white/10" style="border-color: var(--border-subtle);" title="تقديم">▲</button>
+                <button onclick="moveTopBarTab('${id}', 1)" ${idx === cfg.order.length - 1 ? 'disabled' : ''} class="w-6 h-6 rounded-md border text-[10px] font-black disabled:opacity-25 hover:bg-white/10" style="border-color: var(--border-subtle);" title="تأخير">▼</button>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      const wBox = document.getElementById('tbWidgetsEditor');
+      if (wBox) {
+        wBox.innerHTML = TB_WIDGETS.map(w => {
+          const hidden = Boolean(cfg.hiddenWidgets[w.id]);
+          return `
+            <button onclick="toggleTopBarWidget('${w.id}')" class="px-2.5 py-2 rounded-xl border text-[11px] font-bold flex items-center justify-between gap-1.5 transition text-right"
+              style="background: ${hidden ? 'var(--bg-surface)' : 'var(--accent-soft)'}; border-color: ${hidden ? 'var(--border-subtle)' : 'var(--accent)'}; color: ${hidden ? 'var(--text-muted)' : 'var(--text-primary)'};">
+              <span class="truncate">${esc(w.label)}</span>
+              <span class="font-en text-[10px] font-black" style="color: ${hidden ? 'var(--text-muted)' : 'var(--accent)'};">${hidden ? 'مخفي' : '✓'}</span>
+            </button>
+          `;
+        }).join('');
+      }
+    }
+
+    function toggleTopBarTab(id) {
+      const cfg = ensureTopBarCfg();
+      if (cfg.hiddenTabs[id]) delete cfg.hiddenTabs[id];
+      else cfg.hiddenTabs[id] = true;
+      saveState(); applyTopBarConfig(); renderTopBarCustomizer();
+    }
+
+    function moveTopBarTab(id, dir) {
+      const cfg = ensureTopBarCfg();
+      const idx = cfg.order.indexOf(id);
+      const next = idx + dir;
+      if (idx === -1 || next < 0 || next >= cfg.order.length) return;
+      [cfg.order[idx], cfg.order[next]] = [cfg.order[next], cfg.order[idx]];
+      saveState(); applyTopBarConfig(); renderTopBarCustomizer();
+    }
+
+    function renameTopBarTab(id, newLabel) {
+      const cfg = ensureTopBarCfg();
+      cfg.labels[id] = newLabel;
+      saveState(); applyTopBarConfig();
+    }
+
+    function toggleTopBarWidget(id) {
+      const cfg = ensureTopBarCfg();
+      if (cfg.hiddenWidgets[id]) delete cfg.hiddenWidgets[id];
+      else cfg.hiddenWidgets[id] = true;
+      saveState(); applyTopBarConfig(); renderTopBarCustomizer();
+    }
+
+    function toggleTopBarCompact() {
+      const cfg = ensureTopBarCfg();
+      cfg.compact = !cfg.compact;
+      saveState(); applyTopBarConfig(); renderTopBarCustomizer();
+    }
+
+    function resetTopBarConfig() {
+      state.topBarCfg = {
+        order: TB_DEFAULT_TABS.map(t => t.id),
+        hiddenTabs: {},
+        labels: {},
+        hiddenWidgets: {},
+        compact: false
+      };
+      saveState(); applyTopBarConfig(); renderTopBarCustomizer();
+      toast('تم استرجاع الشريط العلوي للوضع الافتراضي ✓', 'ok');
+    }
+
     function openCustomizer() {
+      if (typeof renderTopBarCustomizer === "function") renderTopBarCustomizer();
       syncCustomizerUI();
       document.getElementById('customizerBackdrop').classList.add('open');
       document.getElementById('customizerDrawer').classList.add('open');
