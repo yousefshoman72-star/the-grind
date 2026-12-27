@@ -688,7 +688,8 @@
     #focusOverlay {
       position: fixed;
       inset: 0;
-      z-index: 80;
+      z-index: 92;
+      background: #060812;
       display: none;
       opacity: 0;
       transition: opacity 0.45s cubic-bezier(0.22, 1, 0.36, 1);
@@ -1136,6 +1137,423 @@
     }
 
 
+  
+    /* ===================== PURE AMOLED 3D MECHANICAL FLIP CLOCK ===================== */
+    #zenFlipOverlay {
+      position: fixed;
+      inset: 0;
+      z-index: 95;
+      background: #000000;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      user-select: none;
+      -webkit-user-select: none;
+      overflow: hidden;
+    }
+    #zenFlipOverlay.open {
+      display: flex;
+      animation: zenFadeIn 0.25s ease-out;
+    }
+    @keyframes zenFadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+    .zf-top-progress {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 3px;
+      background: rgba(255,255,255,0.05);
+      z-index: 98;
+    }
+    .zf-top-progress-fill {
+      height: 100%;
+      width: 100%;
+      background: linear-gradient(90deg, var(--accent), #34d399);
+      transition: width 0.5s linear;
+    }
+    .zf-close-btn {
+      position: fixed;
+      top: 18px;
+      right: 18px;
+      width: 34px;
+      height: 34px;
+      border-radius: 9999px;
+      background: rgba(255,255,255,0.92);
+      color: #09090b;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+      font-weight: 900;
+      cursor: pointer;
+      z-index: 99;
+      transition: transform 0.18s ease, opacity 0.25s ease;
+      box-shadow: 0 4px 18px rgba(0,0,0,0.6);
+    }
+    .zf-close-btn:hover { transform: scale(1.08); }
+    #zenFlipOverlay.zf-running .zf-chrome-fade {
+      opacity: 0.16;
+    }
+    #zenFlipOverlay.zf-running .zf-chrome-fade:hover,
+    #zenFlipOverlay:not(.zf-running) .zf-chrome-fade {
+      opacity: 1;
+    }
+    .zf-top-pill {
+      position: fixed;
+      top: 18px;
+      left: 18px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      z-index: 99;
+      transition: opacity 0.3s ease;
+    }
+    .zf-pill-chip {
+      padding: 6px 12px;
+      border-radius: 9999px;
+      background: rgba(255,255,255,0.07);
+      border: 1px solid rgba(255,255,255,0.12);
+      color: rgba(255,255,255,0.85);
+      font-size: 12px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      backdrop-filter: blur(8px);
+      transition: background 0.2s, border-color 0.2s;
+    }
+    .zf-pill-chip:hover {
+      background: rgba(255,255,255,0.14);
+      border-color: rgba(255,255,255,0.28);
+    }
+    .zf-stage {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: clamp(14px, 2.8vw, 34px);
+      direction: ltr;
+      padding: 0 16px;
+    }
+    /* Mechanical Split-Flap Unit */
+    .zf-card {
+      --zf-card-bg: #1c1c1f;
+      --zf-card-bg-bottom: #17171a;
+      --zf-digit: #c7c7cc;
+      --zf-border: rgba(255,255,255,0.04);
+      --zf-glow: transparent;
+      position: relative;
+      width: clamp(146px, 34vw, 370px);
+      height: clamp(160px, 37vw, 400px);
+      border-radius: clamp(18px, 2.8vw, 32px);
+      perspective: 1400px;
+      font-family: 'Space Grotesk', 'Outfit', 'Inter', system-ui, sans-serif;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.04em;
+      box-shadow: 0 24px 60px rgba(0,0,0,0.85), 0 0 40px var(--zf-glow);
+    }
+    #zenFlipOverlay[data-zf-skin="cyan"] .zf-card {
+      --zf-card-bg: #101824;
+      --zf-card-bg-bottom: #0c121c;
+      --zf-digit: #e0f2fe;
+      --zf-border: rgba(56,189,248,0.14);
+      --zf-glow: rgba(56,189,248,0.08);
+    }
+    #zenFlipOverlay[data-zf-skin="amber"] .zf-card {
+      --zf-card-bg: #1c1711;
+      --zf-card-bg-bottom: #15110c;
+      --zf-digit: #fde68a;
+      --zf-border: rgba(245,196,81,0.15);
+      --zf-glow: rgba(245,196,81,0.08);
+    }
+    .zf-half {
+      position: absolute;
+      left: 0;
+      right: 0;
+      height: 50%;
+      overflow: hidden;
+      display: flex;
+      justify-content: center;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      border: 1px solid var(--zf-border);
+    }
+    .zf-half span {
+      font-size: clamp(5.2rem, 17vw, 14.5rem);
+      height: clamp(160px, 37vw, 400px);
+      line-height: clamp(160px, 37vw, 400px);
+      color: var(--zf-digit);
+      display: block;
+      width: 100%;
+      text-align: center;
+    }
+    .zf-top {
+      top: 0;
+      background: linear-gradient(180deg, var(--zf-card-bg) 0%, var(--zf-card-bg-bottom) 100%);
+      border-radius: clamp(18px, 2.8vw, 32px) clamp(18px, 2.8vw, 32px) 0 0;
+      border-bottom: none;
+      align-items: flex-start;
+    }
+    .zf-bottom {
+      bottom: 0;
+      background: linear-gradient(180deg, var(--zf-card-bg-bottom) 0%, var(--zf-card-bg) 100%);
+      border-radius: 0 0 clamp(18px, 2.8vw, 32px) clamp(18px, 2.8vw, 32px);
+      border-top: none;
+      align-items: flex-start;
+    }
+    .zf-bottom span {
+      transform: translateY(-50%);
+    }
+    .zf-flip-top {
+      z-index: 4;
+      transform-origin: 50% 100%;
+      transform: rotateX(0deg);
+    }
+    .zf-flip-bottom {
+      z-index: 3;
+      transform-origin: 50% 0%;
+      transform: rotateX(90deg);
+    }
+    .zf-card.flipping .zf-flip-top {
+      animation: zfFlipTopAnim 0.28s cubic-bezier(0.37, 0.01, 0.94, 0.35) forwards;
+    }
+    .zf-card.flipping .zf-flip-bottom {
+      animation: zfFlipBottomAnim 0.28s cubic-bezier(0.15, 0.45, 0.28, 1) 0.26s forwards;
+    }
+    @keyframes zfFlipTopAnim {
+      0%   { transform: rotateX(0deg); filter: brightness(1); }
+      100% { transform: rotateX(-90deg); filter: brightness(0.55); }
+    }
+    @keyframes zfFlipBottomAnim {
+      0%   { transform: rotateX(90deg); filter: brightness(0.65); }
+      100% { transform: rotateX(0deg); filter: brightness(1); }
+    }
+    /* Crisp black mechanical center split line */
+    .zf-hinge-line {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: calc(50% - 2px);
+      height: 4px;
+      background: #000000;
+      z-index: 10;
+      pointer-events: none;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.75);
+    }
+    .zf-controls {
+      margin-top: clamp(28px, 5vh, 48px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      z-index: 20;
+    }
+    .zf-play-btn {
+      width: 56px;
+      height: 56px;
+      border-radius: 9999px;
+      background: #f4f4f5;
+      color: #09090b;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      border: none;
+      box-shadow: 0 8px 28px rgba(0,0,0,0.75);
+      transition: transform 0.16s ease, background 0.2s ease, box-shadow 0.2s ease;
+    }
+    .zf-play-btn:hover {
+      transform: scale(1.07);
+      background: #ffffff;
+    }
+    .zf-sub-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 9999px;
+      background: rgba(255,255,255,0.08);
+      border: 1px solid rgba(255,255,255,0.14);
+      color: rgba(255,255,255,0.85);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: opacity 0.25s ease, background 0.2s ease, transform 0.16s ease;
+    }
+    .zf-sub-btn:hover {
+      background: rgba(255,255,255,0.18);
+      transform: scale(1.06);
+    }
+    .zf-presets-bar {
+      margin-top: 18px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      transition: opacity 0.3s ease;
+    }
+    .zf-preset-chip {
+      padding: 5px 12px;
+      border-radius: 9999px;
+      background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(255,255,255,0.1);
+      color: rgba(255,255,255,0.75);
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+    .zf-preset-chip:hover {
+      background: rgba(255,255,255,0.15);
+      color: #fff;
+    }
+
+    /* ===================== ZEN FLIP CREATIVE UPGRADE: LIVING TREE, BACKGROUNDS & STUDIO DOCK ===================== */
+    #zfBgCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+      pointer-events: none;
+    }
+    #zfCustomBg {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      background-size: cover;
+      background-position: center;
+      opacity: 0;
+      transition: opacity 0.45s ease;
+      pointer-events: none;
+    }
+    #zfCustomBg.active { opacity: 0.42; filter: blur(2px) brightness(0.75); }
+    .zf-content-layer {
+      position: relative;
+      z-index: 10;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 64px 16px 28px;
+      overflow-y: auto;
+    }
+    .zf-hero-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: clamp(18px, 3.5vw, 48px);
+      flex-wrap: wrap;
+      width: 100%;
+      max-width: 1220px;
+    }
+    /* Living Focus Tree Stage */
+    .zf-tree-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      width: clamp(170px, 20vw, 240px);
+      padding: 16px 14px 14px;
+      border-radius: 26px;
+      background: rgba(255,255,255,0.035);
+      border: 1px solid rgba(255,255,255,0.08);
+      backdrop-filter: blur(12px);
+      transition: opacity 0.35s ease, transform 0.35s ease;
+    }
+    .zf-tree-wrap.hidden-tree { display: none; }
+    .zf-tree-svg {
+      width: clamp(135px, 16vw, 195px);
+      height: clamp(160px, 19vw, 230px);
+      overflow: visible;
+    }
+    .zf-tree-leaf {
+      transform-origin: center;
+      transition: transform 0.8s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.7s ease;
+    }
+    @keyframes zfFirefly {
+      0%, 100% { transform: translateY(0) scale(0.85); opacity: 0.35; }
+      50% { transform: translateY(-9px) scale(1.25); opacity: 1; }
+    }
+    .zf-firefly { animation: zfFirefly 3.2s ease-in-out infinite; }
+    .zf-micro-banner {
+      margin-top: 14px;
+      padding: 6px 16px;
+      border-radius: 9999px;
+      background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(255,255,255,0.1);
+      color: rgba(255,255,255,0.82);
+      font-size: 12px;
+      font-weight: 700;
+      max-width: 90vw;
+      text-align: center;
+      backdrop-filter: blur(8px);
+    }
+    /* Frosted card upgrade when live background is active */
+    #zenFlipOverlay[data-zf-bg]:not([data-zf-bg="amoled"]) .zf-card {
+      box-shadow: 0 28px 70px rgba(0,0,0,0.75), 0 0 0 1px rgba(255,255,255,0.09);
+    }
+    /* Collapsible Studio Control Dock */
+    #zfStudioDock {
+      position: fixed;
+      bottom: 18px;
+      left: 50%;
+      transform: translateX(-50%) translateY(120%);
+      width: min(94vw, 760px);
+      max-height: 70vh;
+      overflow-y: auto;
+      z-index: 105;
+      background: rgba(12, 15, 24, 0.92);
+      border: 1px solid rgba(255,255,255,0.14);
+      border-radius: 24px;
+      padding: 18px;
+      backdrop-filter: blur(22px);
+      box-shadow: 0 24px 80px rgba(0,0,0,0.85);
+      transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s ease;
+      opacity: 0;
+      pointer-events: none;
+    }
+    #zfStudioDock.open {
+      transform: translateX(-50%) translateY(0);
+      opacity: 1;
+      pointer-events: auto;
+    }
+    .zf-dock-chip {
+      padding: 6px 11px;
+      border-radius: 10px;
+      background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(255,255,255,0.1);
+      color: rgba(255,255,255,0.82);
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+    .zf-dock-chip:hover { background: rgba(255,255,255,0.14); }
+    .zf-dock-chip.active {
+      background: rgba(56,189,248,0.22);
+      border-color: #38bdf8;
+      color: #e0f2fe;
+    }
+    /* Slightly smaller flip cards when tree is shown side-by-side on medium screens */
+    @media (min-width: 960px) {
+      .zf-card {
+        width: clamp(190px, 26vw, 330px);
+        height: clamp(205px, 28vw, 360px);
+      }
+      .zf-half span {
+        font-size: clamp(6rem, 14vw, 13rem);
+        height: clamp(205px, 28vw, 360px);
+        line-height: clamp(205px, 28vw, 360px);
+      }
+    }
+
+
   </style>
 </head>
 <body class="antialiased">
@@ -1236,6 +1654,9 @@
             <i data-lucide="maximize-2" class="w-4 h-4"></i>
             <span class="hidden sm:inline">جلسة تركيز</span>
           </button>
+            <button id="hudZenFlipBtn" onclick="openZenFlipClock(true)" class="px-2.5 py-1.5 rounded-xl border text-xs font-bold flex items-center gap-1.5 transition hover:opacity-90" style="background: rgba(255,255,255,0.06); border-color: var(--border-subtle); color: var(--text-primary);" title="ساعة فليب ملء الشاشة (AMOLED)">
+              <i data-lucide="maximize-2" class="w-3.5 h-3.5" style="color: var(--accent);"></i><span class="hidden xl:inline">فليب</span>
+            </button>
 
           <button onclick="toggleZenMode()" id="zenToggleBtn" class="btn-ghost w-9 h-9 rounded-xl flex items-center justify-center shrink-0" title="وضع الهدوء والقراءة الصافية (Z)">
             <i data-lucide="feather" class="w-4 h-4"></i>
@@ -1302,6 +1723,10 @@
           <!-- #20 Desk Clock Screensaver -->
           <button onclick="toggleFocusScreensaver()" id="focusSsBtn" class="px-3 py-1.5 rounded-xl bg-black/45 hover:bg-black/65 border border-white/15 text-xs flex items-center gap-1.5 backdrop-blur-md transition" title="وضع ساعة المكتب الصافية">
             <i data-lucide="monitor" class="w-4 h-4"></i><span class="hidden md:inline">ساعة المكتب</span>
+          </button>
+          <!-- Pure AMOLED 3D Flip Clock Fullscreen -->
+          <button onclick="openZenFlipClock(true)" id="openZenFlipBtn" class="px-3 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 border border-white/25 text-white text-xs font-black flex items-center gap-1.5 backdrop-blur-md transition" title="وضع ساعة الفليب العملاقة (AMOLED ملء الشاشة)">
+            <i data-lucide="clock" class="w-4 h-4"></i><span>فليب AMOLED</span>
           </button>
           <!-- #2 True Browser Fullscreen -->
           <button onclick="toggleTrueFullscreen()" id="trueFsBtn" class="px-3 py-1.5 rounded-xl bg-black/45 hover:bg-black/65 border border-white/15 text-xs flex items-center gap-1.5 backdrop-blur-md transition" title="ملء الشاشة الكامل">
@@ -5408,7 +5833,493 @@
       if (arc) arc.setAttribute('stroke', arcColors[theme] || '#34d399');
       initFocusParticles();
     }
+
+    // ===================== PURE AMOLED 3D MECHANICAL FLIP CLOCK ENGINE =====================
+    let _zfLastMin = null, _zfLastSec = null, _zfWakeLock = null;
+    const ZF_SKINS = ['classic', 'cyan', 'amber'];
+    const ZF_SKIN_NAMES = { classic: 'AMOLED', cyan: 'Studio Cyan', amber: 'Warm Gold' };
+
+    function _zfSetCard(prefix, newVal, animate) {
+      const card = document.getElementById('zfCard' + prefix);
+      if (!card) return;
+      const sTop = document.getElementById('zf' + prefix + 'StaticTop');
+      const sBot = document.getElementById('zf' + prefix + 'StaticBot');
+      const fTop = document.getElementById('zf' + prefix + 'FlipTop');
+      const fBot = document.getElementById('zf' + prefix + 'FlipBot');
+      const prevVal = sBot ? sBot.textContent : newVal;
+
+      if (!animate || prevVal === newVal) {
+        if (sTop) sTop.textContent = newVal;
+        if (sBot) sBot.textContent = newVal;
+        if (fTop) fTop.textContent = newVal;
+        if (fBot) fBot.textContent = newVal;
+        card.classList.remove('flipping');
+        return;
+      }
+
+      // Authentic 3D split-flap transition: top reveals next, bottom stays old until flip-bottom lands
+      if (sTop) sTop.textContent = newVal;
+      if (sBot) sBot.textContent = prevVal;
+      if (fTop) fTop.textContent = prevVal;
+      if (fBot) fBot.textContent = newVal;
+
+      card.classList.remove('flipping');
+      void card.offsetWidth; // force reflow
+      card.classList.add('flipping');
+
+      clearTimeout(card._zfTimer);
+      card._zfTimer = setTimeout(() => {
+        if (sBot) sBot.textContent = newVal;
+        if (fTop) fTop.textContent = newVal;
+        card.classList.remove('flipping');
+      }, 560);
+    }
+
+
+    // ===================== LIVING FOCUS TREE + LIVE BACKGROUNDS + STUDIO DOCK ENGINE =====================
+    let _zfBgRaf = null, _zfBgParticles = [];
+    const ZF_TREE_TYPES = ['forest', 'sakura', 'gold'];
+    const ZF_TREE_PALETTES = {
+      forest: { label: 'غابة', trunk: '#6b4f3a', leaf1: '#10b981', leaf2: '#34d399', leaf3: '#059669', glow: '#6ee7b7' },
+      sakura: { label: 'ساكورا', trunk: '#5c4048', leaf1: '#f472b6', leaf2: '#fbcfe8', leaf3: '#db2777', glow: '#f9a8d4' },
+      gold:   { label: 'ذهبية', trunk: '#785a32', leaf1: '#f59e0b', leaf2: '#fde68a', leaf3: '#d97706', glow: '#fef08a' }
+    };
+
+    function getZFTreeType() {
+      return (state.zenTreeType && ZF_TREE_PALETTES[state.zenTreeType]) ? state.zenTreeType : 'forest';
+    }
+    function setZFTreeType(t) {
+      state.zenTreeType = ZF_TREE_PALETTES[t] ? t : 'forest';
+      saveState();
+      renderZFLivingTree(true);
+      syncZFDockUI();
+    }
+    function cycleZFTreeType() {
+      const idx = ZF_TREE_TYPES.indexOf(getZFTreeType());
+      setZFTreeType(ZF_TREE_TYPES[(idx + 1) % ZF_TREE_TYPES.length]);
+    }
+    function toggleZFTree() {
+      state.zenTreeVisible = state.zenTreeVisible === false ? true : false;
+      saveState();
+      const w = document.getElementById('zfTreeWrap');
+      if (w) w.classList.toggle('hidden-tree', state.zenTreeVisible === false);
+      renderZFLivingTree(true);
+    }
+
+    function getZFTreeProgress() {
+      if (focusState.mode === 'flowtime') {
+        const el = focusState.elapsedSec || 0;
+        return Math.min(1, el / 1500); // full tree at 25 min in Flowtime
+      }
+      if (!focusState.totalSec || focusState.totalSec <= 0) return 0;
+      return Math.max(0, Math.min(1, (focusState.totalSec - focusState.remSec) / focusState.totalSec));
+    }
+
+    function renderZFLivingTree(force) {
+      const svg = document.getElementById('zfTreeSvg');
+      if (!svg) return;
+      const pct = getZFTreeProgress();
+      const pctInt = Math.round(pct * 100);
+      if (!force && svg._lastPct === pctInt && svg._lastType === getZFTreeType()) return;
+      svg._lastPct = pctInt;
+      svg._lastType = getZFTreeType();
+
+      const pal = ZF_TREE_PALETTES[getZFTreeType()];
+      const pEl = document.getElementById('zfTreePct');
+      if (pEl) pEl.textContent = pctInt + '%';
+
+      const stageName = pct < 0.08 ? '🌱 بذرة التركيز'
+        : pct < 0.30 ? '🌿 برعم ينمو'
+        : pct < 0.65 ? '🪴 شجيرة تتفرّع'
+        : pct < 0.99 ? '🌳 شجرة مزدهرة'
+        : '✨ شجرة مكتملة!';
+      const sEl = document.getElementById('zfTreeStageName');
+      if (sEl) sEl.textContent = stageName;
+
+      const tk = todayKey();
+      const treeCnt = (state.zenForest && state.zenForest[tk]) ? state.zenForest[tk] : 0;
+      const fc = document.getElementById('zfForestCount');
+      if (fc) fc.textContent = `🌲 غابة اليوم: ${treeCnt}`;
+      const tb = document.getElementById('zfTreeTypeBtn');
+      if (tb) tb.textContent = pal.label;
+
+      // Trunk height grows smoothly from 14px to 96px
+      const trunkH = 14 + Math.min(1, pct * 1.45) * 82;
+      const trunkTopY = 192 - trunkH;
+      const trunkW = 5 + Math.min(1, pct * 1.3) * 11;
+
+      // Branch visibility
+      const brOpacity = pct > 0.22 ? Math.min(1, (pct - 0.22) / 0.25) : 0;
+      // Canopy cluster scaling (3 tiers of lush leaves)
+      const c1 = pct > 0.15 ? Math.min(1, (pct - 0.15) / 0.35) : 0;
+      const c2 = pct > 0.42 ? Math.min(1, (pct - 0.42) / 0.35) : 0;
+      const c3 = pct > 0.68 ? Math.min(1, (pct - 0.68) / 0.30) : 0;
+      const fireflies = pct >= 0.85 ? Math.min(1, (pct - 0.85) / 0.15) : 0;
+
+      svg.innerHTML = `
+        <defs>
+          <radialGradient id="zfSoilGlow" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stop-color="${pal.glow}" stop-opacity="${0.22 + pct * 0.28}"/>
+            <stop offset="100%" stop-color="${pal.glow}" stop-opacity="0"/>
+          </radialGradient>
+        </defs>
+        <!-- Soft aura & ground mound -->
+        <ellipse cx="100" cy="194" rx="68" ry="18" fill="url(#zfSoilGlow)"/>
+        <path d="M44 196 Q100 178 156 196 Z" fill="#1e222b" stroke="rgba(255,255,255,0.08)" stroke-width="1"/>
+        <!-- Seed glow at start -->
+        <circle cx="100" cy="188" r="${pct < 0.12 ? 6 : 3}" fill="${pal.leaf2}" opacity="${pct < 0.2 ? 0.9 : 0.25}"/>
+        <!-- Living Trunk -->
+        <path d="M${100 - trunkW/2} 192 Q${100 - trunkW/4} ${192 - trunkH*0.5} ${100 - trunkW*0.28} ${trunkTopY} L${100 + trunkW*0.28} ${trunkTopY} Q${100 + trunkW/4} ${192 - trunkH*0.5} ${100 + trunkW/2} 192 Z"
+          fill="${pal.trunk}"/>
+        <!-- Branches -->
+        <g opacity="${brOpacity.toFixed(2)}" stroke="${pal.trunk}" stroke-linecap="round" fill="none">
+          <path d="M98 ${trunkTopY + 26} Q78 ${trunkTopY + 14} 64 ${trunkTopY + 2}" stroke-width="5"/>
+          <path d="M102 ${trunkTopY + 22} Q122 ${trunkTopY + 10} 138 ${trunkTopY - 2}" stroke-width="4.5"/>
+          <path d="M100 ${trunkTopY + 8} Q88 ${trunkTopY - 12} 78 ${trunkTopY - 22}" stroke-width="3.5"/>
+        </g>
+        <!-- Canopy Tier 1 (Sapling / Core Crown) -->
+        <g opacity="${c1.toFixed(2)}" transform="translate(100, ${trunkTopY - 4}) scale(${(0.35 + c1 * 0.65).toFixed(2)})">
+          <circle cx="0" cy="0" r="28" fill="${pal.leaf3}" opacity="0.92"/>
+          <circle cx="-16" cy="8" r="20" fill="${pal.leaf1}" opacity="0.95"/>
+          <circle cx="16" cy="6" r="21" fill="${pal.leaf1}" opacity="0.95"/>
+        </g>
+        <!-- Canopy Tier 2 (Lush Side Clusters) -->
+        <g opacity="${c2.toFixed(2)}" transform="translate(100, ${trunkTopY - 10}) scale(${(0.3 + c2 * 0.7).toFixed(2)})">
+          <circle cx="-36" cy="14" r="24" fill="${pal.leaf3}" opacity="0.9"/>
+          <circle cx="38" cy="12" r="25" fill="${pal.leaf3}" opacity="0.9"/>
+          <circle cx="-22" cy="-16" r="22" fill="${pal.leaf2}" opacity="0.88"/>
+          <circle cx="22" cy="-14" r="23" fill="${pal.leaf1}" opacity="0.92"/>
+        </g>
+        <!-- Canopy Tier 3 (Full Radiant Crown + Blossoms) -->
+        <g opacity="${c3.toFixed(2)}" transform="translate(100, ${trunkTopY - 22}) scale(${(0.3 + c3 * 0.7).toFixed(2)})">
+          <circle cx="0" cy="-14" r="26" fill="${pal.leaf2}" opacity="0.92"/>
+          <circle cx="-28" cy="-4" r="18" fill="${pal.leaf2}" opacity="0.85"/>
+          <circle cx="28" cy="-2" r="19" fill="${pal.leaf2}" opacity="0.88"/>
+          <circle cx="-12" cy="-8" r="4" fill="#ffffff" opacity="0.65"/>
+          <circle cx="18" cy="6" r="3.5" fill="#ffffff" opacity="0.6"/>
+          <circle cx="4" cy="-22" r="3" fill="#ffffff" opacity="0.7"/>
+        </g>
+        <!-- Glowing Fireflies near completion -->
+        <g opacity="${fireflies.toFixed(2)}">
+          <circle class="zf-firefly" cx="46" cy="78" r="3" fill="${pal.glow}" style="animation-delay:0s"/>
+          <circle class="zf-firefly" cx="154" cy="66" r="2.8" fill="${pal.glow}" style="animation-delay:0.9s"/>
+          <circle class="zf-firefly" cx="62" cy="42" r="2.5" fill="#ffffff" style="animation-delay:1.6s"/>
+          <circle class="zf-firefly" cx="144" cy="112" r="3.2" fill="${pal.glow}" style="animation-delay:2.1s"/>
+        </g>
+      `;
+    }
+
+    function setZFBg(bg) {
+      state.zenFlipBg = bg || 'amoled';
+      saveState();
+      const ov = document.getElementById('zenFlipOverlay');
+      if (ov) ov.setAttribute('data-zf-bg', state.zenFlipBg);
+      const cbg = document.getElementById('zfCustomBg');
+      if (cbg) {
+        if (state.zenFlipBg === 'custom' && state.zenCustomBgUrl) {
+          cbg.style.backgroundImage = `url(${state.zenCustomBgUrl})`;
+          cbg.classList.add('active');
+        } else {
+          cbg.classList.remove('active');
+        }
+      }
+      startZFBgLoop();
+      syncZFDockUI();
+    }
+
+    function uploadZFCustomBg(inp) {
+      const file = inp && inp.files && inp.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = e => {
+        state.zenCustomBgUrl = e.target.result;
+        setZFBg('custom');
+        toast('تم تعيين الخلفية المخصصة ✓', 'ok');
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function setZFSkin(skin) {
+      state.zenFlipSkin = ZF_SKINS.includes(skin) ? skin : 'classic';
+      saveState();
+      const ov = document.getElementById('zenFlipOverlay');
+      if (ov) ov.setAttribute('data-zf-skin', state.zenFlipSkin);
+      const sl = document.getElementById('zfSkinLabel');
+      if (sl) sl.textContent = ZF_SKIN_NAMES[state.zenFlipSkin];
+      syncZFDockUI();
+    }
+
+    function setZFSound(mode) {
+      if (typeof setAmbientSound === 'function') setAmbientSound(mode);
+      syncZFDockUI();
+    }
+
+    function setZFHabit(hid) {
+      state.focusTargetId = hid;
+      saveState();
+      syncZenFlipClock(false);
+    }
+
+    function setZFMode(m) {
+      if (typeof setFocusModeType === 'function') setFocusModeType(m);
+      else { focusState.mode = m; }
+      syncZenFlipClock(true);
+      syncZFDockUI();
+    }
+
+    function setZFMicroTask(val) {
+      state.zenMicroTask = val;
+      saveState();
+      const disp = document.getElementById('zfMicroDisplay');
+      if (disp) {
+        if (val && val.trim()) { disp.textContent = '🎯 ' + val.trim(); disp.classList.remove('hidden'); }
+        else disp.classList.add('hidden');
+      }
+    }
+
+    function toggleZFDock(forceState) {
+      const d = document.getElementById('zfStudioDock');
+      if (!d) return;
+      const open = typeof forceState === 'boolean' ? forceState : !d.classList.contains('open');
+      d.classList.toggle('open', open);
+      if (open) syncZFDockUI();
+    }
+
+    function syncZFDockUI() {
+      const bg = state.zenFlipBg || 'amoled';
+      ['amoled','aurora','rain','cosmos','ember','custom'].forEach(k => {
+        const el = document.getElementById('zfbg-' + k);
+        if (el) el.classList.toggle('active', bg === k);
+      });
+      const sk = state.zenFlipSkin || 'classic';
+      ['classic','cyan','amber'].forEach(k => {
+        const el = document.getElementById('zfsk-' + k);
+        if (el) el.classList.toggle('active', sk === k);
+      });
+      const tt = getZFTreeType();
+      ['forest','sakura','gold'].forEach(k => {
+        const el = document.getElementById('zftt-' + k);
+        if (el) el.classList.toggle('active', tt === k);
+      });
+      const snd = (typeof ambientAudio !== 'undefined' && ambientAudio.mode) ? ambientAudio.mode : 'off';
+      ['off','rain','brown','waves'].forEach(k => {
+        const el = document.getElementById('zfsnd-' + k);
+        if (el) el.classList.toggle('active', snd === k);
+      });
+      const md = focusState.mode === 'flowtime' ? 'flowtime' : 'countdown';
+      ['countdown','flowtime'].forEach(k => {
+        const el = document.getElementById('zfmd-' + k);
+        if (el) el.classList.toggle('active', md === k);
+      });
+      const sel = document.getElementById('zfHabitSelect');
+      if (sel && state.habits) {
+        sel.innerHTML = state.habits.map(h => `<option value="${esc(h.id)}" ${h.id === state.focusTargetId ? 'selected' : ''}>${esc(h.name)}</option>`).join('');
+      }
+      const mi = document.getElementById('zfMicroInput');
+      if (mi && mi.value !== (state.zenMicroTask || '')) mi.value = state.zenMicroTask || '';
+      setZFMicroTask(state.zenMicroTask || '');
+    }
+
+    function startZFBgLoop() {
+      if (_zfBgRaf) { cancelAnimationFrame(_zfBgRaf); _zfBgRaf = null; }
+      const c = document.getElementById('zfBgCanvas');
+      const ov = document.getElementById('zenFlipOverlay');
+      if (!c || !ov || !ov.classList.contains('open')) return;
+      const bg = state.zenFlipBg || 'amoled';
+      c.width = window.innerWidth; c.height = window.innerHeight;
+      const ctx = c.getContext('2d');
+      ctx.clearRect(0, 0, c.width, c.height);
+      if (bg === 'amoled' || bg === 'custom') return;
+
+      _zfBgParticles = Array.from({ length: bg === 'rain' ? 95 : 65 }, () => ({
+        x: Math.random() * c.width,
+        y: Math.random() * c.height,
+        r: 1 + Math.random() * 2.8,
+        vy: bg === 'rain' ? (9 + Math.random() * 9) : bg === 'ember' ? (-0.6 - Math.random() * 1.4) : (0.15 + Math.random() * 0.4),
+        vx: bg === 'rain' ? -1.2 : (Math.random() - 0.5) * 0.4,
+        a: 0.2 + Math.random() * 0.7,
+        p: Math.random() * Math.PI * 2
+      }));
+
+      let t = 0;
+      function frame() {
+        if (!ov.classList.contains('open')) { _zfBgRaf = null; return; }
+        const w = c.width, h = c.height;
+        t += 0.012;
+        if (bg === 'aurora') {
+          ctx.fillStyle = '#040711'; ctx.fillRect(0, 0, w, h);
+          const g1 = ctx.createRadialGradient(w * (0.3 + 0.15 * Math.sin(t)), h * 0.28, 20, w * 0.35, h * 0.35, w * 0.55);
+          g1.addColorStop(0, 'rgba(56,189,248,0.22)'); g1.addColorStop(0.5, 'rgba(139,92,246,0.12)'); g1.addColorStop(1, 'transparent');
+          ctx.fillStyle = g1; ctx.fillRect(0, 0, w, h);
+          const g2 = ctx.createRadialGradient(w * (0.72 + 0.12 * Math.cos(t * 0.8)), h * 0.65, 20, w * 0.7, h * 0.65, w * 0.5);
+          g2.addColorStop(0, 'rgba(52,211,153,0.18)'); g2.addColorStop(1, 'transparent');
+          ctx.fillStyle = g2; ctx.fillRect(0, 0, w, h);
+        } else if (bg === 'rain') {
+          ctx.fillStyle = 'rgba(5, 9, 18, 0.35)'; ctx.fillRect(0, 0, w, h);
+          ctx.strokeStyle = 'rgba(125, 211, 252, 0.34)'; ctx.lineWidth = 1.2;
+          _zfBgParticles.forEach(p => {
+            ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(p.x + p.vx * 2.2, p.y + p.vy * 1.8); ctx.stroke();
+            p.x += p.vx; p.y += p.vy;
+            if (p.y > h) { p.y = -20; p.x = Math.random() * (w + 100); }
+          });
+        } else if (bg === 'cosmos') {
+          ctx.fillStyle = '#03040b'; ctx.fillRect(0, 0, w, h);
+          _zfBgParticles.forEach(p => {
+            const tw = 0.35 + 0.65 * Math.abs(Math.sin(t * 1.4 + p.p));
+            ctx.fillStyle = `rgba(226, 232, 240, ${(p.a * tw).toFixed(2)})`;
+            ctx.beginPath(); ctx.arc(p.x, p.y, p.r * 0.75, 0, Math.PI * 2); ctx.fill();
+            p.y += p.vy * 0.15; if (p.y > h) p.y = 0;
+          });
+        } else if (bg === 'ember') {
+          ctx.fillStyle = '#0b0604'; ctx.fillRect(0, 0, w, h);
+          const glow = ctx.createRadialGradient(w * 0.5, h * 1.05, 30, w * 0.5, h * 0.9, h * 0.7);
+          glow.addColorStop(0, 'rgba(245, 158, 11, 0.24)'); glow.addColorStop(1, 'transparent');
+          ctx.fillStyle = glow; ctx.fillRect(0, 0, w, h);
+          _zfBgParticles.forEach(p => {
+            ctx.fillStyle = `rgba(251, 191, 36, ${p.a.toFixed(2)})`;
+            ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill();
+            p.y += p.vy; p.x += Math.sin(t + p.p) * 0.6;
+            if (p.y < -10) { p.y = h + 10; p.x = Math.random() * w; }
+          });
+        }
+        _zfBgRaf = requestAnimationFrame(frame);
+      }
+      _zfBgRaf = requestAnimationFrame(frame);
+    }
+
+    function syncZenFlipClock(instant) {
+      const ov = document.getElementById('zenFlipOverlay');
+      if (!ov || !ov.classList.contains('open')) return;
+      const isFlow = focusState.mode === 'flowtime';
+      const secVal = isFlow ? (focusState.elapsedSec || 0) : focusState.remSec;
+      const m = Math.floor(secVal / 60), s = secVal % 60;
+      const mm = String(m).padStart(2, '0'), ss = String(s).padStart(2, '0');
+
+      _zfSetCard('Min', mm, !instant && _zfLastMin !== null && _zfLastMin !== mm);
+      _zfSetCard('Sec', ss, !instant && _zfLastSec !== null && _zfLastSec !== ss);
+      _zfLastMin = mm;
+      _zfLastSec = ss;
+
+      ov.classList.toggle('zf-running', Boolean(focusState.running));
+
+      const pb = document.getElementById('zfPlayBtn');
+      if (pb) {
+        pb.innerHTML = focusState.running
+          ? '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16" rx="1.2"/><rect x="14" y="4" width="4" height="16" rx="1.2"/></svg>'
+          : '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><polygon points="6,4 20,12 6,20"/></svg>';
+      }
+
+      const ratio = isFlow ? ((secVal % 3600) / 3600) : (focusState.totalSec > 0 ? focusState.remSec / focusState.totalSec : 0);
+      const pf = document.getElementById('zfProgressFill');
+      if (pf) pf.style.width = Math.max(0, Math.min(100, ratio * 100)).toFixed(1) + '%';
+
+      const targetObj = (state.habits || []).find(h => h.id === state.focusTargetId);
+      const tl = document.getElementById('zfTaskLabel');
+      if (tl) tl.textContent = targetObj ? targetObj.name : 'تركيز عميق';
+      if (typeof renderZFLivingTree === "function") renderZFLivingTree(false);
+    }
+
+    async function _zfRequestWakeLock() {
+      try {
+        if ('wakeLock' in navigator && !_zfWakeLock) {
+          _zfWakeLock = await navigator.wakeLock.request('screen');
+          _zfWakeLock.addEventListener('release', () => { _zfWakeLock = null; });
+        }
+      } catch (e) {}
+    }
+
+    function _zfReleaseWakeLock() {
+      try { if (_zfWakeLock) { _zfWakeLock.release(); _zfWakeLock = null; } } catch (e) {}
+    }
+
+    function openZenFlipClock(enterNativeFS) {
+      if (!focusState.running && (!focusState.totalSec || focusState.remSec <= 0)) {
+        const mins = state.focusMinutes || 25;
+        focusState.totalSec = mins * 60;
+        focusState.remSec = mins * 60;
+      }
+      const ov = document.getElementById('zenFlipOverlay');
+      if (!ov) return;
+      const skin = (state.zenFlipSkin && ZF_SKINS.includes(state.zenFlipSkin)) ? state.zenFlipSkin : 'classic';
+      ov.setAttribute('data-zf-skin', skin);
+      const sl = document.getElementById('zfSkinLabel');
+      if (sl) sl.textContent = ZF_SKIN_NAMES[skin] || 'AMOLED';
+
+      ov.classList.add('open');
+      document.body.style.overflow = 'hidden';
+      _zfLastMin = null; _zfLastSec = null;
+      const tw = document.getElementById('zfTreeWrap');
+      if (tw) tw.classList.toggle('hidden-tree', state.zenTreeVisible === false);
+      setZFBg(state.zenFlipBg || 'amoled');
+      syncZFDockUI();
+      syncZenFlipClock(true);
+      renderZFLivingTree(true);
+      _zfRequestWakeLock();
+
+      if (enterNativeFS && document.documentElement.requestFullscreen && !document.fullscreenElement) {
+        document.documentElement.requestFullscreen().catch(() => {});
+      }
+      if (typeof lucide !== 'undefined') lucide.createIcons();
+    }
+
+    function closeZenFlipClock() {
+      const ov = document.getElementById('zenFlipOverlay');
+      if (ov) ov.classList.remove('open');
+      if (!focusState.open) document.body.style.overflow = '';
+      _zfReleaseWakeLock();
+      if (_zfBgRaf) { cancelAnimationFrame(_zfBgRaf); _zfBgRaf = null; }
+      toggleZFDock(false);
+      if (document.fullscreenElement && document.exitFullscreen) {
+        document.exitFullscreen().catch(() => {});
+      }
+      if (typeof syncMiniFocusBar === 'function') syncMiniFocusBar();
+    }
+
+    function toggleZenFlipNativeFS() {
+      if (!document.fullscreenElement && document.documentElement.requestFullscreen) {
+        document.documentElement.requestFullscreen().catch(() => {});
+      } else if (document.fullscreenElement && document.exitFullscreen) {
+        document.exitFullscreen().catch(() => {});
+      }
+    }
+
+    function cycleZenFlipSkin() {
+      const cur = (state.zenFlipSkin && ZF_SKINS.includes(state.zenFlipSkin)) ? state.zenFlipSkin : 'classic';
+      const next = ZF_SKINS[(ZF_SKINS.indexOf(cur) + 1) % ZF_SKINS.length];
+      state.zenFlipSkin = next;
+      saveState();
+      const ov = document.getElementById('zenFlipOverlay');
+      if (ov) ov.setAttribute('data-zf-skin', next);
+      const sl = document.getElementById('zfSkinLabel');
+      if (sl) sl.textContent = ZF_SKIN_NAMES[next];
+    }
+
+    function setZenFlipPreset(mins) {
+      if (focusState.running) toggleFocusTimer();
+      state.focusMinutes = mins;
+      focusState.totalSec = mins * 60;
+      focusState.remSec = mins * 60;
+      saveState();
+      updateFocusClockUI();
+      syncZenFlipClock(true);
+    }
+
+    window.addEventListener('keydown', e => {
+      const ov = document.getElementById('zenFlipOverlay');
+      if (!ov || !ov.classList.contains('open')) return;
+      if (e.key === 'Escape') {
+        closeZenFlipClock();
+        e.stopPropagation();
+      } else if (e.code === 'Space') {
+        e.preventDefault();
+        toggleFocusTimer();
+        syncZenFlipClock(false);
+        e.stopPropagation();
+      }
+    }, true);
+
     function updateFocusClockUI() {
+      if (typeof syncZenFlipClock === "function") syncZenFlipClock(false);
       const isFlow = focusState.mode === 'flowtime';
       const secVal = isFlow ? (focusState.elapsedSec || 0) : focusState.remSec;
       const m = Math.floor(secVal / 60), s = secVal % 60;
@@ -5514,7 +6425,7 @@
       if (document.getElementById('focusAutoCheck')?.checked && state.focusTargetId && state.focusTargetId !== 'free' && !isDone(state.focusTargetId, todayKey())) {
         toggleHabit(state.focusTargetId, todayKey());
       }
-      saveState(); updateFocusClockUI(); toast(`عاش! خلصت جلسة ${mins} دقيقة (${targetName}) ✓`, 'ok'); renderHUD();
+      saveState(); updateFocusClockUI(); if (!state.zenForest) state.zenForest = {}; state.zenForest[todayKey()] = (state.zenForest[todayKey()] || 0) + 1; if (typeof renderZFLivingTree === 'function') renderZFLivingTree(true); toast(`عاش! خلصت جلسة ${mins} دقيقة (${targetName}) ✓`, 'ok'); renderHUD();
     }
     function openFocusMode(habitId, mins) {
       if (habitId) state.focusTargetId = habitId;
@@ -9547,5 +10458,158 @@
       <div id="lsModalBody" class="space-y-4"></div>
     </div>
   </div>
+
+  <!-- PURE AMOLED 3D MECHANICAL FLIP CLOCK + LIVING TREE & STUDIO SANCTUARY -->
+  <div id="zenFlipOverlay" data-zf-skin="classic" data-zf-bg="amoled" aria-modal="true" role="dialog">
+    <div id="zfCustomBg"></div>
+    <canvas id="zfBgCanvas"></canvas>
+
+    <div class="zf-top-progress"><div id="zfProgressFill" class="zf-top-progress-fill"></div></div>
+
+    <div class="zf-top-pill zf-chrome-fade">
+      <button class="zf-pill-chip" onclick="toggleZFDock()" title="تخصيص الخلفيات، الشجرة، الصوت، والمهمة">
+        <span class="w-2 h-2 rounded-full" style="background: var(--accent);"></span>
+        <span id="zfTaskLabel">تركيز عميق</span>
+        <span class="opacity-60">▾</span>
+      </button>
+      <button class="zf-pill-chip" onclick="toggleZFDock()" title="فتح أدوات التخصيص الإبداعية">
+        <span>🎛️ تخصيص</span>
+      </button>
+      <button class="zf-pill-chip" onclick="toggleZFTree()" id="zfTreeToggleBtn" title="إظهار / إخفاء شجرة التركيز">
+        <span>🌳 الشجرة</span>
+      </button>
+      <button class="zf-pill-chip" onclick="toggleZenFlipNativeFS()" title="ملء الشاشة الكامل">
+        <i data-lucide="fullscreen" class="w-3.5 h-3.5"></i>
+      </button>
+    </div>
+
+    <button class="zf-close-btn" onclick="closeZenFlipClock()" title="إغلاق (Esc)">✕</button>
+
+    <div class="zf-content-layer">
+      <div class="zf-hero-row">
+        <!-- Giant 3D Mechanical Flip Clock -->
+        <div class="flex flex-col items-center">
+          <div class="zf-stage">
+            <div id="zfCardMin" class="zf-card">
+              <div class="zf-half zf-top"><span id="zfMinStaticTop">25</span></div>
+              <div class="zf-half zf-bottom"><span id="zfMinStaticBot">25</span></div>
+              <div class="zf-half zf-top zf-flip-top"><span id="zfMinFlipTop">25</span></div>
+              <div class="zf-half zf-bottom zf-flip-bottom"><span id="zfMinFlipBot">25</span></div>
+              <div class="zf-hinge-line"></div>
+            </div>
+            <div id="zfCardSec" class="zf-card">
+              <div class="zf-half zf-top"><span id="zfSecStaticTop">00</span></div>
+              <div class="zf-half zf-bottom"><span id="zfSecStaticBot">00</span></div>
+              <div class="zf-half zf-top zf-flip-top"><span id="zfSecFlipTop">00</span></div>
+              <div class="zf-half zf-bottom zf-flip-bottom"><span id="zfSecFlipBot">00</span></div>
+              <div class="zf-hinge-line"></div>
+            </div>
+          </div>
+
+          <div id="zfMicroDisplay" class="zf-micro-banner hidden"></div>
+
+          <div class="zf-controls">
+            <button class="zf-sub-btn zf-chrome-fade" onclick="resetFocusTimer(); syncZenFlipClock(true);" title="إعادة ضبط التايمر">
+              <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+            </button>
+            <button id="zfPlayBtn" class="zf-play-btn" onclick="toggleFocusTimer(); syncZenFlipClock(false);" title="تشغيل / إيقاف (Space)">
+              <i data-lucide="play" class="w-6 h-6 fill-current"></i>
+            </button>
+            <button class="zf-sub-btn zf-chrome-fade" onclick="adjustFocusMins(5); syncZenFlipClock(true);" title="زيادة 5 دقائق">
+              <span class="font-en text-xs font-black" dir="ltr">+5</span>
+            </button>
+          </div>
+
+          <div class="zf-presets-bar zf-chrome-fade">
+            <button class="zf-preset-chip font-en" onclick="setZenFlipPreset(15)">15m</button>
+            <button class="zf-preset-chip font-en" onclick="setZenFlipPreset(25)">25m</button>
+            <button class="zf-preset-chip font-en" onclick="setZenFlipPreset(45)">45m</button>
+            <button class="zf-preset-chip font-en" onclick="setZenFlipPreset(60)">60m</button>
+            <button class="zf-preset-chip" onclick="cycleZenFlipSkin()" id="zfSkinLabel">AMOLED</button>
+          </div>
+        </div>
+
+        <!-- Living Focus Tree (grows 0% -> 100% while focusing) -->
+        <div id="zfTreeWrap" class="zf-tree-wrap">
+          <div class="flex items-center justify-between w-full mb-1">
+            <span class="text-[11px] font-black text-emerald-300" id="zfTreeStageName">🌱 بذرة التركيز</span>
+            <span class="font-en text-[11px] font-black text-white/60" id="zfTreePct">0%</span>
+          </div>
+          <svg id="zfTreeSvg" class="zf-tree-svg" viewBox="0 0 200 220" xmlns="http://www.w3.org/2000/svg"></svg>
+          <div class="flex items-center justify-between w-full mt-2 pt-2 border-t border-white/10 text-[10px] text-white/65">
+            <span id="zfForestCount">🌲 غابة اليوم: 0</span>
+            <button onclick="cycleZFTreeType()" class="px-2 py-0.5 rounded-lg bg-white/10 hover:bg-white/20 text-white font-bold transition" id="zfTreeTypeBtn">غابة</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Collapsible Studio Control Dock (All Regular Focus Features Inside!) -->
+    <div id="zfStudioDock" dir="rtl">
+      <div class="flex items-center justify-between pb-3 mb-3 border-b border-white/10">
+        <div class="text-xs sm:text-sm font-black text-white">🎛️ استوديو التركيز الكامل</div>
+        <button onclick="toggleZFDock(false)" class="px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-bold text-white">إخفاء ✕</button>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 text-xs">
+        <!-- 1. Live Backgrounds -->
+        <div class="space-y-1.5">
+          <div class="text-[11px] font-bold text-white/65">🌌 الخلفية الحية</div>
+          <div class="flex flex-wrap gap-1.5">
+            <button onclick="setZFBg('amoled')" id="zfbg-amoled" class="zf-dock-chip">AMOLED صافي</button>
+            <button onclick="setZFBg('aurora')" id="zfbg-aurora" class="zf-dock-chip">شفق قطبي</button>
+            <button onclick="setZFBg('rain')" id="zfbg-rain" class="zf-dock-chip">مطر نيون</button>
+            <button onclick="setZFBg('cosmos')" id="zfbg-cosmos" class="zf-dock-chip">فضاء ونجوم</button>
+            <button onclick="setZFBg('ember')" id="zfbg-ember" class="zf-dock-chip">جمر دافئ</button>
+            <label id="zfbg-custom" class="zf-dock-chip cursor-pointer">صورة+<input type="file" accept="image/*" class="hidden" onchange="uploadZFCustomBg(this)" /></label>
+          </div>
+        </div>
+
+        <!-- 2. Flip Card Skin & Living Tree -->
+        <div class="space-y-1.5">
+          <div class="text-[11px] font-bold text-white/65">🎨 لون الساعة + نوع الشجرة</div>
+          <div class="flex flex-wrap gap-1.5">
+            <button onclick="setZFSkin('classic')" id="zfsk-classic" class="zf-dock-chip">كلاسيك</button>
+            <button onclick="setZFSkin('cyan')" id="zfsk-cyan" class="zf-dock-chip">سيان</button>
+            <button onclick="setZFSkin('amber')" id="zfsk-amber" class="zf-dock-chip">ذهبي</button>
+            <span class="opacity-30 self-center">|</span>
+            <button onclick="setZFTreeType('forest')" id="zftt-forest" class="zf-dock-chip">🌲 غابة</button>
+            <button onclick="setZFTreeType('sakura')" id="zftt-sakura" class="zf-dock-chip">🌸 ساكورا</button>
+            <button onclick="setZFTreeType('gold')" id="zftt-gold" class="zf-dock-chip">✨ ذهبية</button>
+          </div>
+        </div>
+
+        <!-- 3. Ambient Sound Mixer -->
+        <div class="space-y-1.5">
+          <div class="text-[11px] font-bold text-white/65">🎧 الصوت المحيطي</div>
+          <div class="flex flex-wrap gap-1.5">
+            <button onclick="setZFSound('off')" id="zfsnd-off" class="zf-dock-chip">صامت</button>
+            <button onclick="setZFSound('rain')" id="zfsnd-rain" class="zf-dock-chip">🌧️ مطر</button>
+            <button onclick="setZFSound('brown')" id="zfsnd-brown" class="zf-dock-chip">🎧 ضوضاء بنية</button>
+            <button onclick="setZFSound('waves')" id="zfsnd-waves" class="zf-dock-chip">🌊 أمواج</button>
+          </div>
+        </div>
+
+        <!-- 4. Mode + Habit Target -->
+        <div class="space-y-1.5">
+          <div class="text-[11px] font-bold text-white/65">🎯 العادة المرتبطة + نوع المؤقت</div>
+          <div class="flex flex-wrap items-center gap-1.5">
+            <select id="zfHabitSelect" onchange="setZFHabit(this.value)" class="px-2.5 py-1.5 rounded-lg bg-white/10 border border-white/15 text-white text-xs font-bold outline-none"></select>
+            <button onclick="setZFMode('countdown')" id="zfmd-countdown" class="zf-dock-chip">تنازلي</button>
+            <button onclick="setZFMode('flowtime')" id="zfmd-flowtime" class="zf-dock-chip">Flowtime</button>
+            <button onclick="openFocusPiP()" class="zf-dock-chip" style="border-color: rgba(251,191,36,0.45); color: #fde68a;">PiP نافذة عائمة</button>
+          </div>
+        </div>
+
+        <!-- 5. Micro-Task Input -->
+        <div class="sm:col-span-2 space-y-1">
+          <div class="text-[11px] font-bold text-white/65">📝 هدفك الصغير في الجلسة دي (بيظهر بهدوء تحت الساعة)</div>
+          <input id="zfMicroInput" type="text" oninput="setZFMicroTask(this.value)" placeholder="مثال: خلّص درس 3 Nicos Weg + 10 بطاقات Anki..."
+            class="w-full px-3 py-2 rounded-xl bg-white/5 border border-white/15 text-white text-xs outline-none focus:border-sky-400" />
+        </div>
+      </div>
+    </div>
+  </div>
+
 </body>
 </html>
